@@ -5,6 +5,66 @@ html {
   scroll-padding-top: 24px;
 }
 
+/* ---------- byline: the author strip above the hero ---------- */
+
+.byline {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.byline-inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.byline-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.byline-name:hover {
+  color: var(--iris);
+}
+
+.byline-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.byline-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.byline-links a:hover {
+  color: var(--ink);
+  background: var(--sunken);
+}
+
+.byline-links svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
 /* ---------- hero: the account and sync status ---------- */
 
 .hero {
@@ -15,7 +75,7 @@ html {
 }
 
 .hero-inner {
-  max-width: 1040px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 32px 24px 28px;
   display: grid;
@@ -49,14 +109,19 @@ html {
 }
 
 .hero-error {
-  max-width: 992px;
+  max-width: calc(var(--page-width) - 48px);
   margin: 0 auto 20px;
 }
 
 /* ---------- layout: section rail + content ---------- */
 
+/* Every page is as wide: the header, the rail and the content line up the same on each. */
+:root {
+  --page-width: 1360px;
+}
+
 .layout {
-  max-width: 1040px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 32px 24px 96px;
   display: grid;
@@ -67,7 +132,7 @@ html {
 
 main {
   gap: 48px;
-  max-width: 720px;
+  min-width: 0;
 }
 
 /* The current section is marked with a ribbon that slides along the rail. */
@@ -211,12 +276,34 @@ main {
   gap: 8px;
 }
 
-#ai-key,
+.endpoint-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.endpoint-presets .row {
+  gap: 6px;
+}
+
 #ai-endpoint,
 #ai-endpoint-model,
-#ai-endpoint-key,
 #sem-model {
   flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* API keys are long: give their field most of the row. */
+#ai-key,
+#ai-anthropic-key,
+#ai-endpoint-key {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+#ai-anthropic-model {
+  flex: 0 1 360px;
   min-width: 0;
 }
 
@@ -417,7 +504,7 @@ main {
 .model-search input {
   width: 100%;
   padding-left: 36px;
-  border-radius: 999px;
+  border-radius: 2px;
 }
 
 .model-filters {
@@ -657,7 +744,7 @@ button.small-button {
 
 .bulk-gauge {
   height: 6px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--sunken);
   overflow: hidden;
 }
@@ -690,7 +777,7 @@ button.small-button {
 input[type='checkbox'].tick {
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--line);
   transition:
@@ -890,7 +977,7 @@ input[type='checkbox'].tick:indeterminate::after {
 
 .meter span {
   height: 5px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--sunken);
   transition: background-color 240ms ease;
 }
@@ -926,7 +1013,7 @@ input[type='checkbox'].tick:indeterminate::after {
 .enc-lock {
   flex: none;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: 2px;
   background: var(--mint-soft);
   fill: none;
   stroke: color-mix(in oklab, var(--mint) 70%, var(--ink));
@@ -1072,15 +1159,85 @@ input[type='checkbox'].tick:indeterminate::after {
   gap: 8px 18px;
 }
 
-.naming-input {
+.naming-input,
+.naming-input[type] {
   width: 100%;
   min-width: 0;
   padding: 5px 8px;
   font-size: 13px;
 }
 
-.bulk-row .bulk-target:has(.naming-input) {
-  flex: 1 1 260px;
+/* A naming proposal: the name now, where it lives, then the new name to edit, full width. */
+.bulk-list:has(> .naming-row) {
+  padding: 0;
+  border-radius: 2px;
+}
+
+.bulk-list .bulk-row.naming-row {
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.bulk-list .bulk-row.naming-row + .naming-row {
+  border-top: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+}
+
+.bulk-list .bulk-row.naming-row:hover {
+  background: var(--surface);
+}
+
+.naming-row .tick {
+  margin-top: 1px;
+}
+
+.naming-row .bulk-main {
+  gap: 2px;
+}
+
+.naming-row .naming-was {
+  font-weight: 550;
+  color: var(--ink-2);
+}
+
+.naming-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.naming-row .naming-input[type] {
+  flex: 1;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.naming-new {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An unticked proposal stays as it is: its new name fades. */
+.naming-row[data-kind='move']:not(:has(.tick:checked)) .naming-next {
+  opacity: 0.5;
+}
+
+.naming-row[data-kind='applied'] .naming-new {
+  color: color-mix(in oklab, var(--mint) 70%, var(--ink));
 }
 
 /* Organize bookmarks: what happens, the language, and the proposed tree. */
@@ -1119,11 +1276,10 @@ input[type='checkbox'].tick:indeterminate::after {
 .organize-tree {
   list-style: none;
   margin: 0;
-  padding: 4px;
+  padding: 0;
   max-height: 560px;
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
   background: var(--paper);
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -1133,12 +1289,124 @@ input[type='checkbox'].tick:indeterminate::after {
   display: none;
 }
 
-.organize-root {
-  padding: 10px 10px 4px;
+/* The structure now (left) beside the proposal (right). */
+.organize-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.organize-compare.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.organize-compare.single > .organize-side:first-child {
+  display: none;
+}
+
+.organize-side {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.organize-side-head {
+  margin: 0;
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.02em;
   color: var(--ink-2);
+}
+
+.organize-now-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px calc(12px + var(--depth, 0) * 16px);
+  font-size: 13px;
+}
+
+.organize-now-row + .organize-now-row {
+  border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+}
+
+.organize-now-row.root {
+  padding-top: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.organize-now-row[data-plan] {
+  cursor: pointer;
+}
+
+.organize-now-row:hover {
+  background: var(--surface);
+}
+
+.organize-now-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organize-now .organize-badges {
+  flex: none;
+}
+
+.organize-empty {
+  padding: 14px 10px;
+}
+
+/* In the narrower right column a bookmark's fields go under its title. */
+.organize-compare:not(.single) .organize-item {
+  grid-template-columns: 18px minmax(0, 1fr);
+}
+
+.organize-compare:not(.single) .organize-target {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+}
+
+.organize-compare:not(.single) .organize-target:not(:has(.organize-title)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.organize-compare:not(.single) .organize-move {
+  width: 100%;
+}
+
+.organize-folder > details > summary.flash {
+  animation: organize-flash 1.2s var(--ease-out);
+}
+
+@keyframes organize-flash {
+  from {
+    background: color-mix(in oklab, var(--iris) 22%, transparent);
+  }
+}
+
+.organize-root {
+  padding: 14px 12px 6px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+/* A flat ledger: rows split by hairlines, nesting shown by indent alone. */
+.organize-folder {
+  border-top: 1px solid var(--line);
+}
+
+.organize-root + .organize-folder {
+  border-top-color: transparent;
 }
 
 .organize-folder > details > summary {
@@ -1146,10 +1414,18 @@ input[type='checkbox'].tick:indeterminate::after {
   grid-template-columns: 12px 18px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
-  border-radius: var(--r-sm);
+  padding: 8px 12px;
   cursor: pointer;
   list-style: none;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.organize-folder > details[open]:not(.closing) > summary {
+  background: color-mix(in oklab, var(--iris) 7%, transparent);
+}
+
+.organize-panel {
+  will-change: height;
 }
 
 .organize-folder > details > summary::-webkit-details-marker {
@@ -1168,7 +1444,7 @@ input[type='checkbox'].tick:indeterminate::after {
   transition: transform 160ms var(--ease-out);
 }
 
-.organize-folder > details[open] > summary::before {
+.organize-folder > details[open]:not(.closing) > summary::before {
   transform: rotate(45deg);
 }
 
@@ -1181,10 +1457,6 @@ input[type='checkbox'].tick:indeterminate::after {
   background: var(--surface);
 }
 
-.organize-folder > details > summary:has(.tick:checked) {
-  box-shadow: inset 3px 0 0 var(--iris);
-}
-
 .organize-name-wrap {
   min-width: 0;
   font-weight: 600;
@@ -1193,8 +1465,10 @@ input[type='checkbox'].tick:indeterminate::after {
   white-space: nowrap;
 }
 
-.organize-name {
+.organize-name,
+.organize-name[type] {
   width: min(100%, 320px);
+  min-height: 0;
   min-width: 0;
   padding: 4px 8px;
   font-size: 13.5px;
@@ -1203,9 +1477,12 @@ input[type='checkbox'].tick:indeterminate::after {
   background: transparent;
 }
 
-.organize-name:hover,
-.organize-name:focus {
+.organize-name[type]:hover:not(:focus) {
   border-color: var(--line);
+  background: var(--paper);
+}
+
+.organize-name[type]:focus {
   background: var(--paper);
 }
 
@@ -1217,14 +1494,14 @@ input[type='checkbox'].tick:indeterminate::after {
 }
 
 .organize-reason {
-  margin: 0 10px 4px 50px;
+  margin: 0;
+  padding: 2px 12px 8px 52px;
 }
 
 .organize-children {
   list-style: none;
-  margin: 0 0 4px 16px;
-  padding: 0 0 0 8px;
-  border-left: 1px solid var(--line);
+  margin: 0;
+  padding: 0 0 0 22px;
 }
 
 .organize-children:empty {
@@ -1233,8 +1510,30 @@ input[type='checkbox'].tick:indeterminate::after {
 
 .organize-item {
   grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+/* Square rows with no side bar; the tick alone says what is chosen. */
+.organize-tree .bulk-row.organize-item {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   /* The tree is redrawn on every tick: rows must not fade in again each time. */
   animation: none;
+}
+
+.organize-tree .bulk-row.organize-item:hover {
+  background: var(--surface);
+}
+
+.organize-tree .bulk-row.organize-item[data-kind='move']:not(:has(.tick:checked)) .bulk-main {
+  opacity: 0.6;
+}
+
+.organize-tree :is(.naming-input, .organize-move, .organize-name) {
+  border-radius: 0;
 }
 
 .organize-target {
@@ -1253,6 +1552,14 @@ input[type='checkbox'].tick:indeterminate::after {
 }
 
 @media (max-width: 820px) {
+  .organize-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organize-now {
+    max-height: 280px;
+  }
+
   .organize-item {
     grid-template-columns: 18px minmax(0, 1fr);
   }

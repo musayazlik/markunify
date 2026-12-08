@@ -180,7 +180,7 @@ main {
 .tag {
   font-size: 11.5px;
   font-weight: 600;
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 2px 9px;
   white-space: nowrap;
 }
@@ -290,7 +290,7 @@ button.small-button {
 input[type='checkbox'].tick {
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--line);
   transition:
