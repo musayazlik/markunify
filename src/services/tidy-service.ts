@@ -99,14 +99,14 @@ async function readScope(scopeId: string): Promise<Scope> {
   return { tree, exclude, fixed, scopeId, bookmarks };
 }
 
-function prompts(scope: Scope, language: string, maxFolders?: number) {
+function prompts(scope: Scope, language: string, maxFolders?: number, nameLanguage?: string) {
   const folders = tidyFolders(scope.tree, { exclude: scope.exclude, ...(scope.scopeId ? { scopeId: scope.scopeId } : {}), ...(maxFolders ? { max: maxFolders } : {}) });
   const items = titleItems(scope.bookmarks);
   return {
     folders,
     items,
-    structure: buildStructurePrompt(folders, language),
-    titles: chunk(items, TIDY_TITLES_PER_REQUEST).map((part) => ({ part, messages: buildTitlesPrompt(part, language) })),
+    structure: buildStructurePrompt(folders, language, nameLanguage),
+    titles: chunk(items, TIDY_TITLES_PER_REQUEST).map((part) => ({ part, messages: buildTitlesPrompt(part, language, nameLanguage) })),
   };
 }
 
@@ -125,7 +125,7 @@ export async function estimateTidy(scopeId: string): Promise<TidyEstimate> {
   const s = await getSettings();
   const runner = await aiRunner(s);
   const scope = await readScope(scopeId);
-  const p = prompts(scope, runner.language, runner.maxFolders);
+  const p = prompts(scope, runner.language, runner.maxFolders, runner.nameLanguage);
   const requests = [
     { promptTokens: tokensOf(p.structure), completionTokens: STRUCTURE_ANSWER_TOKENS },
     ...p.titles.map((x) => ({ promptTokens: tokensOf(x.messages), completionTokens: TITLES_ANSWER_TOKENS })),
@@ -149,7 +149,7 @@ export async function startTidy(scopeId: string): Promise<TidyJob> {
   await assertPermission(runner, s);
   if (runner.budgeted && (await overBudget({ budget: s.aiMonthlyBudget }))) throw new Error(t('aiErrBudget'));
   const scope = await readScope(scopeId);
-  const p = prompts(scope, runner.language, runner.maxFolders);
+  const p = prompts(scope, runner.language, runner.maxFolders, runner.nameLanguage);
   const job: TidyJob = {
     id: crypto.randomUUID(),
     scopeId,

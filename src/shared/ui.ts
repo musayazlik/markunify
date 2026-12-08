@@ -53,7 +53,7 @@ export function showToast(el: HTMLElement, message: string) {
 }
 
 /** Runs an action with the button disabled and a spinner on it; shows errors in the toast. */
-export async function withBusy(button: HTMLButtonElement, action: () => Promise<unknown>, errorEl?: HTMLElement) {
+export async function withBusy(button: HTMLButtonElement | HTMLSelectElement, action: () => Promise<unknown>, errorEl?: HTMLElement) {
   button.disabled = true;
   button.dataset.busy = '';
   button.setAttribute('aria-busy', 'true');
@@ -79,7 +79,7 @@ export function emblemState(s: Status, syncEnabled = true): EmblemState {
   return tone === 'warn' || tone === 'error' ? tone : 'ok';
 }
 
-/** Updates the status emblem; the back bookmark settles with a small drop when a sync finishes. */
+/** Updates the status emblem; the wings spread out once when a sync finishes. */
 export function setEmblem(el: Element, state: EmblemState) {
   const html = el as HTMLElement;
   const before = html.dataset.state;

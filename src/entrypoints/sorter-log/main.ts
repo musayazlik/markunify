@@ -29,6 +29,7 @@ const tidyKey: Record<NonNullable<SortLogEntry['tidy']>['action'], string> = {
   merge: 'tidyLogMerge',
   remove: 'tidyLogRemove',
   move: 'tidyLogMove',
+  create: 'tidyLogCreate',
 };
 const errorKey: Record<string, string> = {
   auth: 'aiErrAuth',

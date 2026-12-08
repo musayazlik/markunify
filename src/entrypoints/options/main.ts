@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
-import { errorText, initI18n, isLanguage, languageItem, locale, localizePage, t, tn, uiLanguage } from '../../shared/i18n';
+import { errorText, initI18n, isLanguage, LANGUAGES, languageItem, locale, localizePage, t, tn, uiLanguage } from '../../shared/i18n';
+import { BOOKMARK_LANGUAGES, isBookmarkLanguage, type BookmarkLanguage } from '../../core/bookmark-language';
 import { send } from '../../shared/messages';
 import {
   encryptionStatusItem,
@@ -7,6 +8,8 @@ import {
   aiBulkItem,
   aiTidyItem,
   aiNamingItem,
+  aiOrganizeItem,
+  type OrganizeJob,
   sharesItem,
   type TidyJob,
   semanticJobItem,
@@ -34,8 +37,11 @@ import {
   ANTHROPIC_KEY,
   ANTHROPIC_MODEL,
   builtinLanguage,
+  CLAUDE_MODELS,
   DEFAULT_ANTHROPIC_MODEL,
   ENDPOINT_MODEL,
+  ENDPOINT_PRESETS,
+  endpointPreset,
   isLocalEndpoint,
   parseEndpoint,
   type AiProvider,
@@ -49,6 +55,7 @@ import { detectBrowser } from '../../platform/browser-info';
 import type { BackupInfo } from '../../services/backup-service';
 import type { TidyEstimate } from '../../services/tidy-service';
 import type { NamingEstimate } from '../../services/naming-service';
+import type { OrganizeEstimate } from '../../services/organize-service';
 import { parseWebDavUrl } from '../../platform/webdav';
 import type { ImportMode, ImportResult } from '../../sync/importer';
 
@@ -111,31 +118,46 @@ revealOnClick($('#account-text'), () => {
   renderStatus(lastStatus);
 });
 
-// ---------- section rail ----------
+// ---------- pages ----------
 
-/** Marks the section in view on the rail; the ribbon slides to it. */
-function initRail() {
+/**
+ * Each rail link is a page of its own: only its section is shown, and the
+ * address hash says which one (so #sec-backups, #import and #ai from the other
+ * pages still open the right one). A hash naming something inside a section
+ * opens that section and scrolls to it; #welcome and no hash open Sync.
+ */
+function initPages() {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
   const ribbon = $('.rail-ribbon');
-  const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
-  const mark = (index: number) => {
-    links.forEach((a, i) => a.setAttribute('aria-current', String(i === index)));
-    const link = links[index]!;
-    ribbon.style.setProperty('--ribbon-y', `${link.offsetTop + (link.offsetHeight - 22) / 2}px`);
+  const pages = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
+  const placeRibbon = () => {
+    const link = links.find((a) => a.getAttribute('aria-current') === 'page');
+    if (link) ribbon.style.setProperty('--ribbon-y', `${link.offsetTop + (link.offsetHeight - 22) / 2}px`);
   };
-  const update = () => {
-    // The last section whose top has passed a third of the window.
-    const line = window.innerHeight / 3;
-    let index = 0;
-    sections.forEach((sec, i) => {
-      if (sec.getBoundingClientRect().top <= line) index = i;
+  let current = -1;
+  const show = () => {
+    let target: HTMLElement | null = null;
+    try {
+      target = location.hash.length > 1 ? document.querySelector<HTMLElement>(location.hash) : null;
+    } catch {
+      // Not a valid selector: fall back to the first page.
+    }
+    let index = target ? pages.findIndex((page) => page.contains(target)) : -1;
+    if (index < 0) index = 0;
+    const changed = index !== current;
+    current = index;
+    pages.forEach((page, i) => (page.hidden = i !== index));
+    links.forEach((a, i) => {
+      if (i === index) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
-    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) index = sections.length - 1;
-    mark(index);
+    placeRibbon();
+    if (target && target !== pages[index]) target.scrollIntoView({ block: 'start' });
+    else if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
-  update();
+  window.addEventListener('hashchange', show);
+  window.addEventListener('resize', placeRibbon);
+  show();
 }
 
 // ---------- settings ----------
@@ -371,22 +393,63 @@ async function renderAiStatus() {
   if (document.activeElement !== $('#ai-endpoint')) $<HTMLInputElement>('#ai-endpoint').value = s.aiEndpoint;
   if (document.activeElement !== $('#ai-endpoint-model')) $<HTMLInputElement>('#ai-endpoint-model').value = s.aiEndpointModel;
   $<HTMLButtonElement>('#ai-endpoint-test').disabled = !endpoint;
+  const preset = endpointPreset(s.aiEndpoint);
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#ai-endpoint-presets button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.preset === preset?.id));
+  }
   const endpointKey = await endpointKeyItem.getValue();
-  $('#ai-endpoint-key-state').textContent = endpointKey ? t('aiKeySaved', keyHint(endpointKey)) : t('aiEndpointKeyNone');
+  const keyState = $('#ai-endpoint-key-state');
+  keyState.textContent = endpointKey
+    ? t('aiKeySaved', keyHint(endpointKey))
+    : preset?.needsKey
+      ? t('aiEndpointKeyNeeded', preset.name)
+      : t('aiEndpointKeyNone');
+  keyState.classList.toggle('warn-text', !endpointKey && !!preset?.needsKey);
   $('#ai-endpoint-key-remove').hidden = !endpointKey;
 
   const anthropicKey = await anthropicKeyItem.getValue();
   $('#ai-anthropic-key-state').textContent = anthropicKey ? t('aiKeySaved', keyHint(anthropicKey)) : t('aiAnthropicKeyNone');
   $('#ai-anthropic-key-remove').hidden = !anthropicKey;
   $<HTMLButtonElement>('#ai-anthropic-key-test').disabled = !anthropicKey;
-  $('#ai-anthropic-model-help').textContent = t('aiAnthropicModelHelp', DEFAULT_ANTHROPIC_MODEL);
-  if (document.activeElement !== $('#ai-anthropic-model')) $<HTMLInputElement>('#ai-anthropic-model').value = s.aiAnthropicModel;
+  $('#ai-anthropic-model-help').textContent = t('aiAnthropicModelHelp', CLAUDE_MODELS.find((m) => m.id === DEFAULT_ANTHROPIC_MODEL)?.name ?? DEFAULT_ANTHROPIC_MODEL);
+  renderClaudeModels(s.aiAnthropicModel);
+  if (anthropicKey && !claudeModelsAsked) {
+    claudeModelsAsked = true;
+    // Quietly swap the built-in list for the models this key can use.
+    void loadClaudeModels().catch(() => undefined);
+  }
 }
 
 // ---------- AI provider: Claude through the Anthropic API ----------
 
 const anthropicKeyInput = $<HTMLInputElement>('#ai-anthropic-key');
-const anthropicModelInput = $<HTMLInputElement>('#ai-anthropic-model');
+const anthropicModelSelect = $<HTMLSelectElement>('#ai-anthropic-model');
+/** The models offered in the list: the built-in ones until Anthropic has said which the key can use. */
+let claudeModels: readonly { id: string; name: string }[] = CLAUDE_MODELS;
+let claudeModelsAsked = false;
+
+function renderClaudeModels(current: string): void {
+  const list = claudeModels.some((m) => m.id === current) ? claudeModels : [{ id: current, name: current }, ...claudeModels];
+  anthropicModelSelect.replaceChildren(
+    ...list.map((m) =>
+      Object.assign(document.createElement('option'), {
+        value: m.id,
+        textContent: m.id === DEFAULT_ANTHROPIC_MODEL ? `${m.name} · ${t('aiModelDefault')}` : m.name,
+      }),
+    ),
+  );
+  anthropicModelSelect.value = current;
+}
+
+async function loadClaudeModels(): Promise<number> {
+  const models = await send({ type: 'aiAnthropicModels' });
+  if (models.length) {
+    // Newest first as Anthropic lists them, with the default kept on top.
+    claudeModels = [...models].sort((a, b) => Number(b.id === DEFAULT_ANTHROPIC_MODEL) - Number(a.id === DEFAULT_ANTHROPIC_MODEL));
+    renderClaudeModels(aiSettings?.aiAnthropicModel ?? anthropicModelSelect.value);
+  }
+  return models.length;
+}
 
 $('#ai-anthropic-key-save').addEventListener('click', () => {
   actionError.hidden = true;
@@ -427,32 +490,27 @@ $('#ai-anthropic-key-test').addEventListener('click', () =>
   withBusy(
     $<HTMLButtonElement>('#ai-anthropic-key-test'),
     async () => {
-      const models = await send({ type: 'aiAnthropicModels' });
-      $('#ai-anthropic-models').replaceChildren(
-        ...models.map((m) => Object.assign(document.createElement('option'), { value: m.id, label: m.name })),
-      );
+      claudeModelsAsked = true;
+      const count = await loadClaudeModels();
       const result = $('#ai-result');
-      result.textContent = t('aiAnthropicTestOk', models.length);
+      result.textContent = t('aiAnthropicTestOk', count);
       result.hidden = false;
     },
     actionError,
   ),
 );
-$('#ai-anthropic-model-save').addEventListener('click', () =>
-  withBusy(
-    $<HTMLButtonElement>('#ai-anthropic-model-save'),
+anthropicModelSelect.addEventListener('change', () => {
+  const model = anthropicModelSelect.value;
+  if (!ANTHROPIC_MODEL.test(model)) return;
+  void withBusy(
+    anthropicModelSelect,
     async () => {
-      const model = anthropicModelInput.value.trim();
-      if (!ANTHROPIC_MODEL.test(model)) throw new Error(t('aiAnthropicModelInvalid'));
       await saveSetting('aiAnthropicModel', model);
       await renderAiStatus();
       showToast($('#action-ok'), t('aiEndpointModelSaved', model));
     },
     actionError,
-  ),
-);
-anthropicModelInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') $<HTMLButtonElement>('#ai-anthropic-model-save').click();
+  );
 });
 
 // ---------- AI provider: OpenAI-compatible endpoint and built-in model ----------
@@ -505,6 +563,43 @@ $('#ai-endpoint-save').addEventListener('click', () => {
 endpointInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') $<HTMLButtonElement>('#ai-endpoint-save').click();
 });
+
+// One click fills in a known local server (9router, Ollama, LM Studio) and saves it.
+$('#ai-endpoint-presets').replaceChildren(
+  ...ENDPOINT_PRESETS.map((p) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = p.name;
+    b.type = 'button';
+    b.dataset.preset = p.id;
+    b.title = p.base;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      actionError.hidden = true;
+      const endpoint = parseEndpoint(p.base)!;
+      endpointInput.value = endpoint.base;
+      // No await before this call: the permission prompt needs the click.
+      const asked = requestAiPermission(endpoint.origin);
+      void withBusy(
+        b,
+        async () => {
+          const granted = await asked;
+          await saveSetting('aiEndpoint', endpoint.base);
+          await renderAiStatus();
+          if (!granted) throw new Error(t('aiPermissionDeniedHost', endpoint.label));
+          if (p.needsKey && !(await endpointKeyItem.getValue())) {
+            showToast($('#action-ok'), t('aiEndpointPresetKey', p.name));
+            endpointKeyInput.focus();
+          } else {
+            showToast($('#action-ok'), t('aiEndpointSavedToast', endpoint.label));
+          }
+        },
+        actionError,
+      );
+    });
+    return b;
+  }),
+);
 
 $('#ai-endpoint-test').addEventListener('click', () =>
   withBusy(
@@ -641,6 +736,7 @@ async function loadAiFolders() {
   );
   bulkFolder.value = aiFolders.some((f) => f.id === keep) ? keep : '';
   fillTidyScopes();
+  fillOrganizeScopes();
   fillNamingFolders();
   void renderShares();
   await renderAiStatus();
@@ -655,6 +751,7 @@ async function initAi() {
   renderModels();
   $<HTMLInputElement>('#bulk-research').checked = false;
   aiSettings = s;
+  fillBookmarkLanguages(s.bookmarkLanguage);
   // Firefox has no on-device model to offer.
   if (import.meta.env.FIREFOX && s.aiProvider !== 'builtin') aiProvider.querySelector('option[value="builtin"]')?.remove();
   renderProvider(s);
@@ -665,6 +762,7 @@ async function initAi() {
     aiBulkItem.getValue().then((j) => renderBulk(j ?? undefined)),
     aiTidyItem.getValue().then((j) => renderTidy(j ?? undefined)),
     aiNamingItem.getValue().then((j) => renderNaming(j ?? undefined)),
+    aiOrganizeItem.getValue().then((j) => renderOrganize(j ?? undefined)),
     // Checked even when another provider is chosen, so switching shows the state at once.
     renderBuiltin(),
   ]);
@@ -807,6 +905,7 @@ settingsItem.watch((s) => {
     void renderTidyEstimate();
     void renderSemantic();
     void renderNamingEstimate();
+    void renderOrganizeEstimate();
   }, 400);
   if (s && (s.aiModel !== currentModel || s.aiResearch !== researchOn)) {
     currentModel = s.aiModel;
@@ -1206,9 +1305,7 @@ if (import.meta.env.MODE !== 'production') {
 const showError = (err: unknown) => showToast(actionError, err instanceof Error ? err.message : String(err));
 void loadBackups().catch(showError);
 void loadBrowsers().catch(showError);
-initRail();
-if (location.hash === '#import') $('#import').scrollIntoView();
-if (location.hash === '#ai') $('#ai').scrollIntoView();
+initPages();
 // The emblem and status line also show whether sync is off in this browser.
 const refreshSyncEnabled = async () => {
   syncEnabled = (await getSettings()).syncEnabled;
@@ -1946,7 +2043,7 @@ function namingEstimateText(e: NamingEstimate): string {
 const namingOpen = (p: TidyItem) => p.kind === 'retitle' && !p.appliedAt;
 
 function namingRow(p: TidyItem, job: TidyJob): HTMLLIElement {
-  const li = el('li', 'bulk-row');
+  const li = el('li', 'bulk-row naming-row');
   li.dataset.kind = p.appliedAt ? 'applied' : p.applyError ? 'failed' : 'move';
   if (p.kind !== 'retitle') return li;
   const tick = document.createElement('input');
@@ -1957,8 +2054,10 @@ function namingRow(p: TidyItem, job: TidyJob): HTMLLIElement {
   tick.disabled = !namingOpen(p) || job.state !== 'ready';
   tick.setAttribute('aria-label', t('tidyAriaRetitle', p.title, p.newTitle));
   if (!namingOpen(p)) tick.style.visibility = 'hidden';
+  // The name it has now on top, where it lives under it, and the new name last, full width.
   const main = el('div', 'bulk-main');
-  main.append(el('span', 'bulk-title was', p.title || p.url || ''));
+  main.append(el('span', 'bulk-title naming-was', p.title || p.url || ''));
+  main.lastElementChild!.setAttribute('title', p.title || p.url || '');
   let host = '';
   try {
     host = new URL(p.url ?? '').hostname.replace(/^www\./, '');
@@ -1966,9 +2065,10 @@ function namingRow(p: TidyItem, job: TidyJob): HTMLLIElement {
     // Not an address: the folder is enough.
   }
   main.append(el('span', 'bulk-sub', [host, shortPath(p.folderPath), p.applyError].filter(Boolean).join(' · ')));
-  const target = el('div', 'bulk-target');
+  const target = el('div', 'naming-next');
   if (namingOpen(p) && job.state === 'ready') {
     const input = document.createElement('input');
+    input.type = 'text';
     input.className = 'naming-input';
     input.value = p.newTitle;
     input.maxLength = 120;
@@ -1976,11 +2076,12 @@ function namingRow(p: TidyItem, job: TidyJob): HTMLLIElement {
     input.setAttribute('aria-label', t('namingEditLabel', p.title));
     target.append(input);
   } else {
-    target.append(el('span', 'bulk-arrow', '→'), el('span', 'bulk-path', p.newTitle));
+    target.append(el('span', 'naming-new', p.newTitle));
     if (p.appliedAt) target.append(el('span', 'pill done', '✓'));
     else if (p.applyError) target.append(el('span', 'pill warn', t('aiStatusError')));
   }
-  li.append(tick, main, target);
+  main.append(target);
+  li.append(tick, main);
   return li;
 }
 
@@ -2142,6 +2243,730 @@ $('#naming-discard').addEventListener('click', () =>
       const job = await aiNamingItem.getValue();
       if (job?.state !== 'done' && job?.proposals.some(namingOpen) && !confirm(t('aiBulkConfirmDiscard'))) return;
       await send({ type: 'aiNamingDiscard' });
+    },
+    actionError,
+  ),
+);
+
+// ---------- organize bookmarks ----------
+
+const organizeScope = $<HTMLSelectElement>('#organize-scope');
+const bookmarkLanguage = $<HTMLSelectElement>('#bookmarkLanguage');
+const organizeChosen = new Set<string>();
+const organizeSeen = new Set<string>();
+/** Plan folders the user keeps ticked (created, or renamed and moved). */
+const organizeFolders = new Set<string>();
+const organizeFoldersSeen = new Set<string>();
+/** Folders opened in the review, so a redraw keeps them open. */
+const organizeOpen = new Set<string>();
+let organizeJobId = '';
+/** A redraw waits while the user is typing in the review. */
+let organizeRedraw = false;
+
+/** The panel language's own name, e.g. "Türkçe". */
+const panelLanguageName = () => {
+  const code = uiLanguage().toLowerCase().split(/[-_]/)[0] ?? '';
+  return (LANGUAGES as Record<string, string>)[code] ?? (BOOKMARK_LANGUAGES as Record<string, string>)[code] ?? uiLanguage();
+};
+const bookmarkLanguageName = (code: string | undefined) =>
+  code ? ((BOOKMARK_LANGUAGES as Record<string, string>)[code.toLowerCase().split(/[-_]/)[0] ?? ''] ?? code) : t('bookmarkLanguageKeepShort');
+
+function fillBookmarkLanguages(current: BookmarkLanguage) {
+  const option = (value: string, text: string, lang?: string) => {
+    const o = Object.assign(document.createElement('option'), { value, textContent: text });
+    if (lang) o.lang = lang;
+    return o;
+  };
+  bookmarkLanguage.replaceChildren(
+    option('ui', t('bookmarkLanguageUi', panelLanguageName())),
+    option('keep', t('bookmarkLanguageKeep')),
+    // Language names stay in their own language.
+    ...Object.entries(BOOKMARK_LANGUAGES).map(([code, name]) => option(code, name, code)),
+  );
+  bookmarkLanguage.value = current;
+  $('#bookmark-language-help').textContent = t(current === 'keep' ? 'bookmarkLanguageHelpKeep' : 'bookmarkLanguageHelp', panelLanguageName());
+}
+
+function fillOrganizeScopes() {
+  const keep = organizeScope.value;
+  organizeScope.replaceChildren(
+    Object.assign(document.createElement('option'), { value: '', textContent: t('organizeScopeAll') }),
+    ...aiFolders.map((f) => Object.assign(document.createElement('option'), { value: f.id, textContent: f.path })),
+  );
+  organizeScope.value = aiFolders.some((f) => f.id === keep) ? keep : '';
+  scheduleOrganizeEstimate();
+}
+
+const organizeOptions = () => ({ scopeId: organizeScope.value, retitle: $<HTMLInputElement>('#organize-retitle').checked });
+
+function organizeEstimateText(e: OrganizeEstimate): string {
+  const size = t('organizeEstimateSize', e.bookmarks, e.folders, bookmarkLanguageName(e.nameLanguage));
+  if (e.provider !== 'openrouter') return `${size} ${tn('tidyEstimateFree', e.requests)}`;
+  if (e.usd === undefined) return `${size} ${tn('tidyEstimateUnknown', e.requests)}`;
+  return `${size} ${tn('tidyEstimateCost', e.requests, formatUsd(e.usd))}`;
+}
+
+let organizeEstimateRun = 0;
+let organizeEstimateTimer: ReturnType<typeof setTimeout> | undefined;
+async function renderOrganizeEstimate(): Promise<OrganizeEstimate | undefined> {
+  const run = ++organizeEstimateRun;
+  const box = $('#organize-estimate');
+  try {
+    const e = await send({ type: 'aiOrganizeEstimate', options: organizeOptions() });
+    if (run === organizeEstimateRun) {
+      box.textContent = organizeEstimateText(e);
+      box.classList.remove('warn-text');
+      $('#organize-setup').hidden = true;
+    }
+    return e;
+  } catch (err) {
+    if (run === organizeEstimateRun) {
+      box.textContent = err instanceof Error ? err.message : String(err);
+      box.classList.add('warn-text');
+      // Usually no AI is set up yet: one click to where it is.
+      $('#organize-setup').hidden = false;
+    }
+    return undefined;
+  }
+}
+function scheduleOrganizeEstimate() {
+  clearTimeout(organizeEstimateTimer);
+  organizeEstimateTimer = setTimeout(() => void renderOrganizeEstimate(), 300);
+}
+
+type OrgItem = OrganizeJob['items'][number];
+type OrgFolder = OrganizeJob['folders'][number];
+const organizeItemOpen = (i: OrgItem) => !i.appliedAt;
+
+/** A new folder that is unticked (or under one) cannot take bookmarks. */
+function blockedFolders(job: OrganizeJob): Set<string> {
+  const byRef = new Map(job.folders.map((f) => [f.ref, f]));
+  const isBlocked = (ref: string, guard = 0): boolean => {
+    const f = byRef.get(ref);
+    if (!f || guard > 20) return false;
+    if (!f.reuse && !f.localId && !organizeFolders.has(ref)) return true;
+    return isBlocked(f.parentRef, guard + 1);
+  };
+  return new Set(job.folders.filter((f) => isBlocked(f.ref)).map((f) => f.ref));
+}
+
+/** "Development / Web" for each plan folder, under its root and with the names as they are now. */
+function organizePaths(job: OrganizeJob): Map<string, string> {
+  const byRef = new Map(job.folders.map((f) => [f.ref, f]));
+  const out = new Map<string, string>();
+  const pathOf = (ref: string, guard = 0): string => {
+    if (out.has(ref)) return out.get(ref)!;
+    const f = byRef.get(ref);
+    if (!f || guard > 20) return '';
+    const parent = pathOf(f.parentRef, guard + 1);
+    const path = parent ? `${parent} / ${f.name}` : f.name;
+    out.set(ref, path);
+    return path;
+  };
+  for (const f of job.folders) pathOf(f.ref);
+  return out;
+}
+
+function organizeItemRow(item: OrgItem, job: OrganizeJob, blocked: Set<string>, paths: Map<string, string>): HTMLLIElement {
+  const li = el('li', 'bulk-row organize-item');
+  const editable = organizeItemOpen(item) && job.state === 'ready';
+  const off = !!item.folderRef && blocked.has(item.folderRef);
+  li.dataset.kind = item.appliedAt ? 'applied' : item.applyError ? 'failed' : off ? 'keep' : 'move';
+  const tick = document.createElement('input');
+  tick.type = 'checkbox';
+  tick.className = 'tick';
+  tick.dataset.item = item.id;
+  tick.checked = organizeChosen.has(item.id) && !off;
+  tick.disabled = !editable || off;
+  tick.setAttribute('aria-label', t('organizeAriaItem', item.title || item.url));
+  if (!organizeItemOpen(item)) tick.style.visibility = 'hidden';
+
+  const main = el('div', 'bulk-main');
+  let host = '';
+  try {
+    host = new URL(item.url).hostname.replace(/^www\./, '');
+  } catch {
+    // Not an address: the folder is enough.
+  }
+  main.append(el('span', `bulk-title${item.newTitle ? ' was' : ''}`, item.title || item.url));
+  const sub = [host, t('organizeFrom', shortPath(item.fromPath)), off ? t('organizeFolderOffShort') : '', item.applyError].filter(Boolean).join(' · ');
+  main.append(el('span', 'bulk-sub', sub));
+  main.lastElementChild!.setAttribute('title', item.fromPath);
+
+  const target = el('div', 'bulk-target organize-target');
+  if (editable) {
+    if (job.retitle || item.newTitle) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'naming-input organize-title';
+      input.value = item.newTitle ?? item.title;
+      input.maxLength = 120;
+      input.dataset.id = item.id;
+      input.setAttribute('aria-label', t('namingEditLabel', item.title));
+      target.append(input);
+    }
+    const select = document.createElement('select');
+    select.className = 'organize-move';
+    select.dataset.id = item.id;
+    select.setAttribute('aria-label', t('organizeMoveLabel', item.title));
+    // Filled with every folder on first use; one option keeps a long review light.
+    const label = item.folderRef ? shortPath(paths.get(item.folderRef) ?? '') : t('organizeStay');
+    select.append(Object.assign(document.createElement('option'), { value: item.folderRef ?? '', textContent: label }));
+    select.title = item.folderRef ? (paths.get(item.folderRef) ?? '') : t('organizeStay');
+    target.append(select);
+  } else {
+    if (item.newTitle) target.append(el('span', 'bulk-path', item.newTitle));
+    if (item.appliedAt) target.append(el('span', 'pill done', '✓'));
+    else if (item.applyError) target.append(el('span', 'pill warn', t('aiStatusError')));
+  }
+  li.append(tick, main, target);
+  return li;
+}
+
+function fillMoveOptions(select: HTMLSelectElement, job: OrganizeJob) {
+  if (select.dataset.filled) return;
+  select.dataset.filled = '1';
+  const value = select.value;
+  const paths = organizePaths(job);
+  const blocked = blockedFolders(job);
+  const byRef = new Map(job.folders.map((f) => [f.ref, f]));
+  const rootOf = (ref: string, guard = 0): string => {
+    const f = byRef.get(ref);
+    return f && guard < 20 ? rootOf(f.parentRef, guard + 1) : ref;
+  };
+  // One group per root ("Bookmarks bar", "Other bookmarks"), folders in tree order.
+  const groups = job.roots.map((r) => {
+    const group = Object.assign(document.createElement('optgroup'), { label: r.path });
+    const add = (parent: string) => {
+      for (const f of job.folders.filter((x) => x.parentRef === parent)) {
+        if (!blocked.has(f.ref)) group.append(Object.assign(document.createElement('option'), { value: f.ref, textContent: paths.get(f.ref) ?? f.name }));
+        add(f.ref);
+      }
+    };
+    add(r.ref);
+    return group;
+  });
+  // A folder whose root is not listed still gets an entry.
+  const known = new Set(job.roots.map((r) => r.ref));
+  const loose = job.folders
+    .filter((f) => !blocked.has(f.ref) && !known.has(rootOf(f.ref)))
+    .map((f) => Object.assign(document.createElement('option'), { value: f.ref, textContent: paths.get(f.ref) ?? f.name }));
+  select.replaceChildren(
+    Object.assign(document.createElement('option'), { value: '', textContent: t('organizeStay') }),
+    ...groups.filter((g) => g.childElementCount),
+    ...loose,
+  );
+  select.value = value;
+}
+
+interface OrganizeContext {
+  blocked: Set<string>;
+  paths: Map<string, string>;
+  items: Map<string, OrgItem[]>;
+  children: Map<string, OrgFolder[]>;
+}
+
+function organizeFolderNode(f: OrgFolder, job: OrganizeJob, ctx: OrganizeContext): HTMLLIElement {
+  const li = el('li', 'organize-folder');
+  const details = document.createElement('details');
+  details.dataset.ref = f.ref;
+  details.open = organizeOpen.has(f.ref);
+  const summary = document.createElement('summary');
+  const editable = job.state === 'ready' && !f.localId;
+  const tick = document.createElement('input');
+  tick.type = 'checkbox';
+  tick.className = 'tick';
+  tick.dataset.folder = f.ref;
+  tick.checked = organizeFolders.has(f.ref) || !!f.localId;
+  tick.disabled = !editable;
+  tick.setAttribute('aria-label', t(f.reuse ? 'organizeAriaReuse' : 'organizeAriaCreate', f.name));
+  const name = el('span', 'organize-name-wrap');
+  if (editable) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'organize-name';
+    input.value = f.name;
+    input.maxLength = 60;
+    input.dataset.ref = f.ref;
+    input.setAttribute('aria-label', t('organizeNameLabel', f.name));
+    name.append(input);
+  } else name.append(el('strong', '', f.name));
+  const badges = el('span', 'organize-badges');
+  if (f.reuse) badges.append(el('span', 'pill', f.reuse.title !== f.name ? t('organizeRenamed', f.reuse.title) : t('organizeExisting')));
+  else badges.append(el('span', 'pill new', t('organizeNew')));
+  const own = ctx.items.get(f.ref) ?? [];
+  badges.append(el('span', 'pill', tn('tidyItems', own.length)));
+  if (f.localId) badges.append(el('span', 'pill done', '✓'));
+  else if (f.applyError) badges.append(el('span', 'pill warn', t('aiStatusError')));
+  summary.append(tick, name, badges);
+  // Everything under the header sits in one panel, so it opens and closes as one.
+  const panel = el('div', 'organize-panel');
+  if (f.reason || f.applyError) panel.append(el('p', 'muted small organize-reason', [f.applyError, f.reason].filter(Boolean).join(' · ')));
+  const body = el('ul', 'organize-children');
+  // Bookmarks are drawn only for open folders: a library can have thousands.
+  if (details.open) {
+    body.append(...own.map((i) => organizeItemRow(i, job, ctx.blocked, ctx.paths)));
+    body.dataset.filled = '1';
+  }
+  body.append(...(ctx.children.get(f.ref) ?? []).map((c) => organizeFolderNode(c, job, ctx)));
+  panel.append(body);
+  details.append(summary, panel);
+  li.append(details);
+  return li;
+}
+
+/** Draws a folder's bookmarks the first time it opens, above its subfolders. */
+async function fillOrganizeFolder(details: HTMLDetailsElement) {
+  const ref = details.dataset.ref;
+  const body = details.querySelector<HTMLElement>(':scope > .organize-panel > .organize-children');
+  if (!ref || !body || body.dataset.filled) return;
+  body.dataset.filled = '1';
+  const job = await aiOrganizeItem.getValue();
+  if (!job) return;
+  const blocked = blockedFolders(job);
+  const paths = organizePaths(job);
+  const own = job.items.filter((i) => (ref === '__stay' ? !i.folderRef : i.folderRef === ref));
+  body.prepend(...own.map((i) => organizeItemRow(i, job, blocked, paths)));
+}
+
+const organizeMotion = new WeakMap<HTMLDetailsElement, Animation>();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Opens or closes a folder in the review, sliding its panel. A second click mid-way turns it back. */
+async function toggleOrganizeFolder(details: HTMLDetailsElement) {
+  const ref = details.dataset.ref;
+  const panel = details.querySelector<HTMLElement>(':scope > .organize-panel');
+  if (!ref || !panel) return;
+  const running = organizeMotion.get(details);
+  const opening = running ? !organizeOpen.has(ref) : !details.open;
+  if (opening) organizeOpen.add(ref);
+  else organizeOpen.delete(ref);
+  details.classList.toggle('closing', !opening);
+  if (running) {
+    running.reverse();
+    return;
+  }
+  if (opening) {
+    await fillOrganizeFolder(details);
+    details.open = true;
+  }
+  if (reducedMotion.matches) {
+    details.open = opening;
+    details.classList.remove('closing');
+    return;
+  }
+  const height = `${panel.scrollHeight}px`;
+  const shut = { height: '0px', opacity: 0 };
+  const full = { height, opacity: 1 };
+  panel.style.overflow = 'hidden';
+  const motion = panel.animate(opening ? [shut, full] : [full, shut], {
+    duration: Math.min(340, 180 + panel.scrollHeight / 12),
+    easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+  });
+  organizeMotion.set(details, motion);
+  const settle = () => {
+    organizeMotion.delete(details);
+    panel.style.overflow = '';
+    details.classList.remove('closing');
+    details.open = organizeOpen.has(ref);
+  };
+  motion.addEventListener('finish', settle);
+  motion.addEventListener('cancel', settle);
+}
+
+function organizeNote(job: OrganizeJob): string {
+  const a = job.applied;
+  if (job.state === 'done' && a) {
+    return [
+      t('organizeApplied', a.created, a.renamed, a.moved, a.retitled, a.removed),
+      a.failed ? tn('organizeAppliedFailed', a.failed) : '',
+      a.backedUp ? t('dupDoneBackup') : '',
+      t('organizeUndoHint'),
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+  if (job.stopped === 'budget') return t('aiErrBudget');
+  if (job.stopped === 'error') return t('aiBulkStoppedError', job.stopMessage ?? '');
+  if (job.stopped === 'interrupted') return t('tidyInterrupted');
+  if (job.stopped === 'cancelled') return t('tidyCancelled');
+  const nothing = job.state === 'ready' && !job.items.length && !job.folders.some((f) => f.reuse && f.reuse.title !== f.name);
+  return [job.fallback ? t('organizeFallbackNote') : '', nothing ? t('organizeNothing') : '', job.failures ? tn('tidyFailures', job.failures) : '']
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** The folders as they are now, with what the plan does to each: renamed, moved, bookmarks going out and coming in. */
+function renderOrganizeNow(job: OrganizeJob, blocked: Set<string>) {
+  const list = job.current ?? [];
+  $('#organize-compare').classList.toggle('single', !list.length);
+  const box = $('#organize-now');
+  if (!list.length) {
+    box.replaceChildren();
+    return;
+  }
+  const byLocal = new Map(list.map((f) => [f.localId, f]));
+  const planByRef = new Map(job.folders.map((f) => [f.ref, f]));
+  const kept = (f: OrgFolder) => !!f.localId || organizeFolders.has(f.ref);
+  const planOf = new Map(job.folders.filter((f) => f.reuse && kept(f)).map((f) => [f.reuse!.localId, f]));
+  const rootLocal = new Map(job.roots.map((r) => [r.ref, r.localId]));
+  const parentLocalOf = (f: OrgFolder) => rootLocal.get(f.parentRef) ?? planByRef.get(f.parentRef)?.reuse?.localId ?? planByRef.get(f.parentRef)?.localId ?? '';
+  const out = new Map<string, number>();
+  const incoming = new Map<string, number>();
+  for (const i of job.items) {
+    if (!i.folderRef || blocked.has(i.folderRef) || (!organizeChosen.has(i.id) && !i.appliedAt)) continue;
+    out.set(i.fromId, (out.get(i.fromId) ?? 0) + 1);
+    const target = planByRef.get(i.folderRef);
+    const into = target?.reuse?.localId ?? target?.localId;
+    if (into) incoming.set(into, (incoming.get(into) ?? 0) + 1);
+  }
+  const children = new Map<string, typeof list>();
+  for (const f of list) {
+    const parent = f.parentLocalId && byLocal.has(f.parentLocalId) ? f.parentLocalId : '';
+    children.set(parent, [...(children.get(parent) ?? []), f]);
+  }
+  const rows: HTMLLIElement[] = [];
+  const visit = (parent: string, depth: number) => {
+    for (const f of children.get(parent) ?? []) {
+      const li = el('li', `organize-now-row${f.fixed ? ' root' : ''}`);
+      li.style.setProperty('--depth', String(depth));
+      li.title = f.path;
+      const p = planOf.get(f.localId);
+      if (p) li.dataset.plan = p.ref;
+      li.append(el('span', 'organize-now-name', f.title || '…'));
+      const badges = el('span', 'organize-badges');
+      if (p && p.name !== f.title) badges.append(el('span', 'pill new', t('organizeNowRenamed', p.name)));
+      if (p && parentLocalOf(p) && parentLocalOf(p) !== f.parentLocalId) badges.append(el('span', 'pill new', t('organizeNowMoved')));
+      const o = out.get(f.localId) ?? 0;
+      const n = incoming.get(f.localId) ?? 0;
+      if (o) badges.append(Object.assign(el('span', 'pill warn', `−${o}`), { title: tn('organizeNowOut', o) }));
+      if (n) badges.append(Object.assign(el('span', 'pill done', `+${n}`), { title: tn('organizeNowIn', n) }));
+      if (!f.fixed && !p && f.bookmarks > 0 && o >= f.bookmarks) badges.append(el('span', 'pill', t('organizeNowEmptied')));
+      badges.append(el('span', 'pill', String(f.bookmarks)));
+      badges.lastElementChild!.setAttribute('title', tn('tidyItems', f.bookmarks));
+      li.append(badges);
+      rows.push(li);
+      if (depth < 12) visit(f.localId, depth + 1);
+    }
+  };
+  visit('', 0);
+  box.replaceChildren(...rows);
+}
+
+function renderOrganize(job: OrganizeJob | undefined) {
+  const run = $('#organize-run');
+  const start = $<HTMLButtonElement>('#organize-start');
+  run.hidden = !job;
+  start.disabled = !!job && job.state !== 'done';
+  start.title = start.disabled ? t('aiBulkBusy') : '';
+  if (!job) {
+    organizeJobId = '';
+    return;
+  }
+  // Typing in the review: redraw once the field is left.
+  const active = document.activeElement;
+  const typing = (active instanceof HTMLInputElement && active.type !== 'checkbox') || active instanceof HTMLSelectElement;
+  if (typing && $('#organize-tree').contains(active)) {
+    organizeRedraw = true;
+    return;
+  }
+  organizeRedraw = false;
+  if (job.id !== organizeJobId) {
+    organizeJobId = job.id;
+    for (const set of [organizeChosen, organizeSeen, organizeFolders, organizeFoldersSeen, organizeOpen]) set.clear();
+  }
+  for (const i of job.items) {
+    if (organizeSeen.has(i.id)) continue;
+    organizeSeen.add(i.id);
+    if (organizeItemOpen(i)) organizeChosen.add(i.id);
+  }
+  for (const f of job.folders) {
+    if (organizeFoldersSeen.has(f.ref)) continue;
+    organizeFoldersSeen.add(f.ref);
+    organizeFolders.add(f.ref);
+  }
+  const planning = job.state === 'planning';
+  const scope = job.scopePath || t('organizeScopeAll');
+  $('#organize-title').textContent = t(planning ? 'organizePlanningTitle' : job.state === 'done' ? 'organizeDoneTitle' : 'organizeReadyTitle', scope);
+  $('#organize-meta').textContent = planning ? t('tidyProgress', job.step, job.steps) : t('organizeMeta', job.scanned, bookmarkLanguageName(job.nameLanguage));
+  $('#organize-cost').textContent = job.provider === 'openrouter' ? formatUsd(job.cost) : t('tidyFree');
+  const gauge = $('#organize-gauge');
+  gauge.hidden = !planning;
+  const pct = job.steps ? Math.round((job.step / job.steps) * 100) : 0;
+  gauge.setAttribute('aria-valuenow', String(pct));
+  gauge.querySelector<HTMLElement>('span')!.style.width = `${pct}%`;
+
+  const noteText = organizeNote(job);
+  const note = $('#organize-note');
+  note.hidden = !noteText;
+  note.textContent = noteText;
+  note.className = `notice small ${job.state === 'done' ? 'ok' : (job.stopped && job.stopped !== 'cancelled') || job.fallback ? 'warn' : ''}`;
+
+  // What the plan does, in numbers.
+  $('#organize-summary').replaceChildren(
+    ...(job.folders.length
+      ? [
+          el('span', 'pill new', tn('organizeSumNew', job.folders.filter((f) => !f.reuse).length)),
+          el('span', 'pill', tn('organizeSumRenamed', job.folders.filter((f) => f.reuse && f.reuse.title !== f.name).length)),
+          el('span', 'pill', tn('organizeSumMoves', job.items.filter((i) => i.folderRef).length)),
+          el('span', 'pill', tn('organizeSumTitles', job.items.filter((i) => i.newTitle).length)),
+        ]
+      : []),
+  );
+
+  const blocked = blockedFolders(job);
+  const paths = organizePaths(job);
+  const items = new Map<string, OrgItem[]>();
+  const stays: OrgItem[] = [];
+  for (const i of job.items) {
+    if (!i.folderRef) stays.push(i);
+    else items.set(i.folderRef, [...(items.get(i.folderRef) ?? []), i]);
+  }
+  const children = new Map<string, OrgFolder[]>();
+  for (const f of job.folders) children.set(f.parentRef, [...(children.get(f.parentRef) ?? []), f]);
+  const ctx: OrganizeContext = { blocked, paths, items, children };
+  const rows: HTMLLIElement[] = [];
+  for (const root of job.roots) {
+    const tops = children.get(root.ref) ?? [];
+    if (!tops.length) continue;
+    rows.push(el('li', 'organize-root', root.path), ...tops.map((f) => organizeFolderNode(f, job, ctx)));
+  }
+  if (stays.length) {
+    const li = el('li', 'organize-folder');
+    const details = document.createElement('details');
+    details.dataset.ref = '__stay';
+    details.open = organizeOpen.has('__stay');
+    const summary = document.createElement('summary');
+    const badges = el('span', 'organize-badges');
+    badges.append(el('span', 'pill', tn('tidyItems', stays.length)));
+    summary.append(el('span', 'organize-name-wrap', t('organizeStayGroup')), badges);
+    const body = el('ul', 'organize-children');
+    if (details.open) {
+      body.append(...stays.map((i) => organizeItemRow(i, job, blocked, paths)));
+      body.dataset.filled = '1';
+    }
+    const panel = el('div', 'organize-panel');
+    panel.append(body);
+    details.append(summary, panel);
+    li.append(details);
+    rows.push(li);
+  }
+  if (planning) {
+    const waiting = el('li', 'bulk-row waiting');
+    waiting.append(el('span', 'bulk-spinner'), el('span', 'muted small', t(job.folders.length ? 'organizeWaitingFiling' : 'organizeWaitingPlan')));
+    rows.push(waiting);
+  }
+  if (!rows.length) rows.push(el('li', 'organize-empty muted small', t('organizeNextEmpty')));
+  $('#organize-tree').replaceChildren(...rows);
+  renderOrganizeNow(job, blocked);
+
+  const ready = job.state === 'ready';
+  const open = job.items.filter((i) => organizeItemOpen(i) && !(i.folderRef && blocked.has(i.folderRef)));
+  const chosen = open.filter((i) => organizeChosen.has(i.id));
+  $('#organize-review-help').hidden = !ready || !job.folders.length;
+  $('#organize-toolbar').hidden = !ready || !open.length;
+  const all = $<HTMLInputElement>('#organize-all');
+  all.checked = open.length > 0 && chosen.length === open.length;
+  all.indeterminate = chosen.length > 0 && chosen.length < open.length;
+  $('#organize-selected').textContent = tn('organizeSelected', chosen.length);
+  $('#organize-remove-empty-row').hidden = !ready || !job.folders.length;
+  const renames = job.folders.filter((f) => f.reuse && !f.localId && organizeFolders.has(f.ref) && f.reuse.title !== f.name).length;
+  const apply = $<HTMLButtonElement>('#organize-apply');
+  apply.hidden = job.state === 'done' || (!planning && !job.folders.length);
+  apply.textContent = tn('organizeApply', chosen.length);
+  apply.disabled = !ready || (chosen.length === 0 && renames === 0);
+  $('#organize-stop').hidden = !planning;
+  const discard = $<HTMLButtonElement>('#organize-discard');
+  discard.hidden = planning || job.state === 'applying';
+  discard.textContent = t(job.state === 'done' ? 'aiBulkClose' : 'aiBulkDiscard');
+  $('#organize-log').hidden = job.state !== 'done';
+}
+
+const redrawOrganize = () => void aiOrganizeItem.getValue().then((j) => renderOrganize(j ?? undefined));
+aiOrganizeItem.watch((job) => renderOrganize(job ?? undefined));
+organizeScope.addEventListener('change', scheduleOrganizeEstimate);
+$('#organize-retitle').addEventListener('change', scheduleOrganizeEstimate);
+bookmarkLanguage.addEventListener('change', async () => {
+  const value = isBookmarkLanguage(bookmarkLanguage.value) ? bookmarkLanguage.value : 'ui';
+  try {
+    await saveSetting('bookmarkLanguage', value);
+    fillBookmarkLanguages(value);
+    const name = value === 'ui' ? panelLanguageName() : value === 'keep' ? t('bookmarkLanguageKeepShort') : bookmarkLanguageName(value);
+    showToast($('#action-ok'), t('bookmarkLanguageSaved', name));
+    scheduleOrganizeEstimate();
+  } catch (err) {
+    showError(err);
+  }
+});
+// A folder opened some other way (find in page): keep it open and draw its bookmarks.
+// No redraw here: drawing an open folder fires this event again, which looped.
+$('#organize-tree').addEventListener(
+  'toggle',
+  (e) => {
+    const details = e.target as HTMLDetailsElement;
+    const ref = details.dataset?.ref;
+    if (!ref || organizeMotion.has(details)) return;
+    if (details.open && !organizeOpen.has(ref)) {
+      organizeOpen.add(ref);
+      void fillOrganizeFolder(details);
+    } else if (!details.open) organizeOpen.delete(ref);
+  },
+  true,
+);
+const fillOnUse = (e: Event) => {
+  const select = e.target as HTMLSelectElement;
+  if (!select.classList?.contains('organize-move')) return;
+  void aiOrganizeItem.getValue().then((job) => job && fillMoveOptions(select, job));
+};
+// A folder on the "now" side opens its place in the proposal.
+$('#organize-now').addEventListener('click', async (e) => {
+  const ref = (e.target as HTMLElement).closest<HTMLElement>('[data-plan]')?.dataset.plan;
+  const job = await aiOrganizeItem.getValue();
+  if (!ref || !job) return;
+  const byRef = new Map(job.folders.map((f) => [f.ref, f]));
+  for (let f = byRef.get(ref), guard = 0; f && guard < 20; f = byRef.get(f.parentRef), guard++) organizeOpen.add(f.ref);
+  renderOrganize(job);
+  const target = $('#organize-tree').querySelector<HTMLElement>(`details[data-ref="${CSS.escape(ref)}"] > summary`);
+  target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  target?.classList.add('flash');
+  setTimeout(() => target?.classList.remove('flash'), 1200);
+});
+$('#organize-tree').addEventListener('focusin', fillOnUse);
+$('#organize-tree').addEventListener('pointerdown', fillOnUse);
+$('#organize-tree').addEventListener('focusout', () => {
+  // Leaving a field: the redraw that waited for it.
+  setTimeout(() => {
+    if (organizeRedraw && !$('#organize-tree').contains(document.activeElement)) redrawOrganize();
+  }, 0);
+});
+$('#organize-tree').addEventListener('click', (e) => {
+  const target = e.target as HTMLElement;
+  const summary = target.closest('summary');
+  if (!summary) return;
+  // A name field edits and a tick selects; neither opens or closes the folder.
+  if (target instanceof HTMLInputElement) {
+    if (target.type !== 'checkbox') e.preventDefault();
+    return;
+  }
+  e.preventDefault();
+  if (summary.parentElement instanceof HTMLDetailsElement) void toggleOrganizeFolder(summary.parentElement);
+});
+$('#organize-tree').addEventListener('keydown', (e) => {
+  const target = e.target as HTMLInputElement;
+  if (target.classList.contains('organize-name')) {
+    // Space types a space and Enter saves; neither opens or closes the folder.
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      target.blur();
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      const at = target.selectionStart ?? target.value.length;
+      target.setRangeText(' ', at, target.selectionEnd ?? at, 'end');
+    }
+  }
+  if (e.key === 'Enter' && target.classList.contains('organize-title')) target.blur();
+});
+$('#organize-tree').addEventListener('change', (e) => {
+  const target = e.target as HTMLInputElement | HTMLSelectElement;
+  if (target instanceof HTMLInputElement && target.dataset.item) {
+    if (target.checked) organizeChosen.add(target.dataset.item);
+    else organizeChosen.delete(target.dataset.item);
+    redrawOrganize();
+    return;
+  }
+  if (target instanceof HTMLInputElement && target.dataset.folder) {
+    if (target.checked) organizeFolders.add(target.dataset.folder);
+    else organizeFolders.delete(target.dataset.folder);
+    redrawOrganize();
+    return;
+  }
+  if (target.classList.contains('organize-name') && target.dataset.ref) {
+    const ref = target.dataset.ref;
+    // Saved with the run, so closing Settings keeps the edit.
+    void send({ type: 'aiOrganizeEditFolder', ref, name: target.value })
+      .then((saved) => (target.value = saved))
+      .catch(async (err) => {
+        showError(err);
+        const job = await aiOrganizeItem.getValue();
+        target.value = job?.folders.find((f) => f.ref === ref)?.name ?? target.value;
+      });
+    return;
+  }
+  if (target.classList.contains('organize-title') && target.dataset.id) {
+    void send({ type: 'aiOrganizeEditItem', id: target.dataset.id, title: target.value }).catch(showError);
+    return;
+  }
+  if (target.classList.contains('organize-move') && target.dataset.id) {
+    const folderRef = target.value || null;
+    void send({ type: 'aiOrganizeEditItem', id: target.dataset.id, folderRef })
+      .then(() => {
+        // Its new folder opens, so the bookmark stays in sight.
+        if (folderRef) organizeOpen.add(folderRef);
+        target.blur();
+        redrawOrganize();
+      })
+      .catch(showError);
+  }
+});
+$('#organize-all').addEventListener('change', async () => {
+  const job = await aiOrganizeItem.getValue();
+  if (!job) return;
+  const on = $<HTMLInputElement>('#organize-all').checked;
+  for (const i of job.items.filter(organizeItemOpen)) {
+    if (on) organizeChosen.add(i.id);
+    else organizeChosen.delete(i.id);
+  }
+  renderOrganize(job);
+});
+$('#organize-start').addEventListener('click', () =>
+  withBusy(
+    $<HTMLButtonElement>('#organize-start'),
+    async () => {
+      const estimate = await renderOrganizeEstimate();
+      if (!estimate) throw new Error($('#organize-estimate').textContent ?? t('aiNotReady'));
+      if (!confirm(t('organizeConfirmStart', organizeEstimateText(estimate)))) return;
+      await send({ type: 'aiOrganizeStart', options: organizeOptions() });
+      $('#organize-run').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
+    actionError,
+  ),
+);
+$('#organize-stop').addEventListener('click', () => withBusy($<HTMLButtonElement>('#organize-stop'), () => send({ type: 'aiOrganizeCancel' }), actionError));
+$('#organize-apply').addEventListener('click', () =>
+  withBusy(
+    $<HTMLButtonElement>('#organize-apply'),
+    async () => {
+      // An edit still in a field is saved first.
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && active.classList.contains('organize-title') && active.dataset.id) {
+        await send({ type: 'aiOrganizeEditItem', id: active.dataset.id, title: active.value });
+      } else if (active instanceof HTMLInputElement && active.classList.contains('organize-name') && active.dataset.ref) {
+        await send({ type: 'aiOrganizeEditFolder', ref: active.dataset.ref, name: active.value });
+      }
+      const job = await aiOrganizeItem.getValue();
+      if (!job) return;
+      const blocked = blockedFolders(job);
+      const itemIds = job.items.filter((i) => organizeChosen.has(i.id) && organizeItemOpen(i) && !(i.folderRef && blocked.has(i.folderRef))).map((i) => i.id);
+      const connected = (await statusItem.getValue()).connected;
+      if (!confirm(t(connected ? 'organizeConfirmApply' : 'organizeConfirmApplyNoBackup', itemIds.length))) return;
+      const r = await send({
+        type: 'aiOrganizeApply',
+        itemIds,
+        folderRefs: [...organizeFolders],
+        removeEmpty: $<HTMLInputElement>('#organize-remove-empty').checked,
+      });
+      showToast($('#action-ok'), t('organizeApplied', r.created, r.renamed, r.moved, r.retitled, r.removed));
+    },
+    actionError,
+  ),
+);
+$('#organize-discard').addEventListener('click', () =>
+  withBusy(
+    $<HTMLButtonElement>('#organize-discard'),
+    async () => {
+      const job = await aiOrganizeItem.getValue();
+      if (job?.state !== 'done' && job?.items.some(organizeItemOpen) && !confirm(t('aiBulkConfirmDiscard'))) return;
+      await send({ type: 'aiOrganizeDiscard' });
     },
     actionError,
   ),

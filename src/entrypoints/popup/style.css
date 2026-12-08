@@ -1,7 +1,7 @@
 @import '../../assets/ui.css';
 
 body {
-  width: 340px;
+  width: 400px;
 }
 
 main {
@@ -181,7 +181,7 @@ button.wide {
 .gauge {
   --tone: var(--mint);
   height: 8px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--sunken);
   overflow: hidden;
 }
@@ -314,7 +314,7 @@ button.wide {
   width: 100%;
   padding-left: 38px;
   padding-right: 36px;
-  border-radius: 999px;
+  border-radius: 2px;
   min-height: 40px;
   background: var(--surface);
 }
@@ -328,7 +328,7 @@ button.wide {
   padding: 1px 6px;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: 2px;
   font: 600 11px/1.4 var(--font);
   text-align: center;
   color: var(--ink-2);
@@ -391,7 +391,7 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 2px;
   font-weight: 700;
   font-size: 14px;
   color: oklch(0.42 0.12 var(--hue));
@@ -433,7 +433,7 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
 .result mark {
   background: color-mix(in oklab, var(--mint) 35%, transparent);
   color: inherit;
-  border-radius: 3px;
+  border-radius: 2px;
   padding: 0 1px;
 }
 
@@ -451,7 +451,7 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
   align-items: center;
   padding: 1px 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 2px;
   font: inherit;
   font-size: 11.5px;
   font-weight: 550;
@@ -482,7 +482,7 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
 .tag-edit {
   padding: 0 6px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 11.5px;
   line-height: 1.6;
   color: var(--ink-2);
@@ -544,6 +544,13 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
   margin-right: auto;
 }
 
+.digest-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
 .digest-list {
   list-style: none;
   margin: 0;
@@ -556,7 +563,7 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 4px 10px;
-  align-items: center;
+  align-items: start;
   transition: opacity 200ms ease;
 }
 
@@ -585,9 +592,7 @@ body.searching :is(#connected, #disconnected, #usage, #digest, .links) {
 .digest-why {
   font-size: 11.5px;
   color: var(--ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .digest-actions {

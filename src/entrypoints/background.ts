@@ -23,6 +23,17 @@ import { fixAllLinks, fixLink, markInterruptedScan, startLinkScan, stopLinkScan 
 import { applyBulk, cancelBulk, discardBulk, resumeBulk, startBulk } from '../services/bulk-service';
 import { applyTidyProposals, cancelTidy, discardTidy, estimateTidy, resumeTidy, startTidy } from '../services/tidy-service';
 import { applyNaming, cancelNaming, discardNaming, editNaming, estimateNaming, resumeNaming, startNaming, type NamingOptions } from '../services/naming-service';
+import {
+  applyOrganize,
+  cancelOrganize,
+  discardOrganize,
+  editOrganizeFolder,
+  editOrganizeItem,
+  estimateOrganize,
+  resumeOrganize,
+  startOrganize,
+  type OrganizeOptions,
+} from '../services/organize-service';
 import { compareBackup, restoreFromBackup, searchBackups } from '../services/history-service';
 import { allTags, setTags, tagsByLocalId } from '../services/tags-service';
 import { actOnDigest, getDigest } from '../services/digest-service';
@@ -72,6 +83,11 @@ function namingOptions(o: unknown): NamingOptions {
   const x = (o ?? {}) as Partial<Record<keyof NamingOptions, unknown>>;
   const ids = Array.isArray(x.folderIds) ? x.folderIds.filter((id): id is string => typeof id === 'string' && id.length <= 100).slice(0, 200) : [];
   return { folderIds: ids, subfolders: x.subfolders === true, research: x.research === true, uiLanguage: x.uiLanguage !== false };
+}
+/** "Organize bookmarks" options from a page, checked. */
+function organizeOptions(o: unknown): OrganizeOptions {
+  const x = (o ?? {}) as Partial<Record<keyof OrganizeOptions, unknown>>;
+  return { scopeId: typeof x.scopeId === 'string' && x.scopeId.length <= 100 ? x.scopeId : '', retitle: x.retitle !== false };
 }
 export default defineBackground(() => {
   let debounce: ReturnType<typeof setTimeout> | undefined;
@@ -145,6 +161,7 @@ export default defineBackground(() => {
   void resumeBulk().catch((err) => console.warn('[markunify] bulk sorting could not resume', err));
   void resumeTidy().catch((err) => console.warn('[markunify] tidy-up could not resume', err));
   void resumeNaming().catch((err) => console.warn('[markunify] naming could not resume', err));
+  void resumeOrganize().catch((err) => console.warn('[markunify] organizing could not resume', err));
   void resumeIndex().catch((err) => console.warn('[markunify] indexing could not resume', err));
   browser.runtime.onStartup.addListener(() => {
     void scheduleAlarms();
@@ -347,6 +364,28 @@ export default defineBackground(() => {
         return checkAssistantProposals();
       case 'aiAssistantStatus':
         return assistantStatus();
+      case 'aiOrganizeEstimate':
+        return estimateOrganize(organizeOptions(req.options));
+      case 'aiOrganizeStart':
+        return startOrganize(organizeOptions(req.options));
+      case 'aiOrganizeCancel':
+        return cancelOrganize();
+      case 'aiOrganizeEditFolder':
+        if (typeof req.ref !== 'string' || typeof req.name !== 'string') throw new Error(t('organizeInvalidName'));
+        return editOrganizeFolder(req.ref, req.name);
+      case 'aiOrganizeEditItem':
+        if (typeof req.id !== 'string') throw new Error(t('aiBulkNotReady'));
+        return editOrganizeItem(req.id, {
+          ...(req.folderRef === null || typeof req.folderRef === 'string' ? { folderRef: req.folderRef } : {}),
+          ...(typeof req.title === 'string' ? { title: req.title } : {}),
+        });
+      case 'aiOrganizeApply': {
+        const strings = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 5000 && v.every((x) => typeof x === 'string');
+        if (!strings(req.itemIds) || !strings(req.folderRefs)) throw new Error(t('tidyNothingChosen'));
+        return applyOrganize({ itemIds: req.itemIds, folderRefs: req.folderRefs, removeEmpty: req.removeEmpty === true });
+      }
+      case 'aiOrganizeDiscard':
+        return discardOrganize();
       case 'aiTidyEstimate':
         return estimateTidy(typeof req.scopeId === 'string' ? req.scopeId : '');
       case 'aiTidyStart':
@@ -415,6 +454,7 @@ export default defineBackground(() => {
     'aiClearLog', 'aiListModels', 'aiUsage', 'aiEndpointModels', 'aiAnthropicModels', 'aiBuiltinStatus', 'tagsGet', 'tagsSet', 'digestGet', 'digestAct', 'semStatus', 'semBuild', 'semStop', 'semDelete', 'semSearch', 'semReady', 'aiBulkStart', 'aiBulkCancel', 'aiBulkApply', 'aiBulkDiscard',
     'aiTidyEstimate', 'aiTidyStart', 'aiTidyCancel', 'aiTidyApply', 'aiTidyDiscard',
     'aiNamingEstimate', 'aiNamingStart', 'aiNamingCancel', 'aiNamingEdit', 'aiNamingApply', 'aiNamingDiscard', 'aiAssistantCheck', 'aiAssistantStatus',
+    'aiOrganizeEstimate', 'aiOrganizeStart', 'aiOrganizeCancel', 'aiOrganizeEditFolder', 'aiOrganizeEditItem', 'aiOrganizeApply', 'aiOrganizeDiscard',
     'dupScan', 'dupRemove', 'linkScan', 'linkStop', 'linkFix', 'linkFixAll',
     'encStatus', 'encEnable', 'encUnlock', 'encLock', 'encDisable', 'encReset',
   ]);

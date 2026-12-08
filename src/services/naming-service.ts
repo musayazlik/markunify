@@ -36,7 +36,7 @@ export interface NamingOptions {
   folderIds: string[];
   subfolders: boolean;
   research: boolean;
-  /** Write the titles in the UI language (otherwise in each page's own). */
+  /** Write the titles in the bookmark language setting (otherwise in each page's own). */
   uiLanguage: boolean;
 }
 
@@ -72,7 +72,7 @@ async function targets(opts: NamingOptions): Promise<{ tree: SortTreeNode[]; lis
 }
 
 function language(opts: NamingOptions, runner: AiRunner): string | undefined {
-  return opts.uiLanguage ? runner.language : undefined;
+  return opts.uiLanguage ? runner.nameLanguage : undefined;
 }
 
 export interface NamingEstimate {

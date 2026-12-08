@@ -3,7 +3,7 @@
  *
  * Font: Bricolage Grotesque (SIL Open Font License, see public/fonts/OFL.txt).
  *
- * Colours come from the logo, two bookmarks in iris blue and lavender, plus a
+ * Colours come from the logo, an iris blue M with lavender wings, plus a
  * deep "ink" indigo for text and mint for things that went well. The bookmark
  * shape is the recurring device: it marks the current section, the status of a
  * log entry and the animated status emblem.
@@ -48,9 +48,9 @@
   --ember: #d93f4c;
   --ember-soft: #fbe3e5;
 
-  --r-lg: 18px;
-  --r-md: 12px;
-  --r-sm: 8px;
+  --r-lg: 2px;
+  --r-md: 2px;
+  --r-sm: 2px;
   --shadow: 0 1px 0 rgb(27 22 64 / 4%), 0 8px 24px -12px rgb(27 22 64 / 18%);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -192,7 +192,7 @@ button,
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 9px 16px;
   cursor: pointer;
   text-decoration: none;
@@ -237,6 +237,18 @@ button.danger:hover:not(:disabled) {
   background: var(--ember-soft);
 }
 
+/* Solid red fill (e.g. the hero's disconnect): destructive at first glance. */
+button.danger.solid {
+  background: var(--ember);
+  border-color: var(--ember);
+  color: #fff;
+}
+
+button.danger.solid:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ember) 88%, var(--ink));
+  border-color: var(--ember);
+}
+
 button.quiet {
   border-color: transparent;
   background: transparent;
@@ -279,9 +291,11 @@ button.primary[data-busy]::after {
 
 /* ---------- fields ---------- */
 
-input[type='text'],
-input[type='password'],
-input[type='search'],
+/* One look for every text-like field: inputs of any type that carries text
+   (a bare <input> included) plus textarea and select. Checkbox, radio, file,
+   range and color have their own styles below. */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']),
+textarea,
 select {
   font: inherit;
   color: var(--ink);
@@ -295,13 +309,16 @@ select {
     box-shadow 160ms ease;
 }
 
-input[type='text']:focus,
-input[type='password']:focus,
-input[type='search']:focus,
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):focus,
+textarea:focus,
 select:focus {
   outline: none;
   border-color: var(--iris);
   box-shadow: 0 0 0 3px var(--iris-soft);
+}
+
+textarea {
+  resize: vertical;
 }
 
 select {
@@ -327,7 +344,7 @@ input[type='file']::file-selector-button {
   color: var(--ink);
   background: var(--sunken);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 8px 14px;
   margin-right: 10px;
   cursor: pointer;
@@ -348,7 +365,7 @@ input[type='checkbox'] {
   width: 38px;
   height: 22px;
   margin: 0;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--line);
   cursor: pointer;
   transition: background-color 200ms ease;
@@ -361,7 +378,7 @@ input[type='checkbox']::after {
   left: 3px;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: 1px;
   background: #fff;
   box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
   transition: transform 260ms var(--ease-spring);
@@ -408,7 +425,7 @@ input[type='checkbox']:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 2px 9px;
   font-size: 11.5px;
   font-weight: 550;
@@ -433,7 +450,7 @@ code {
   font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
   font-size: 12px;
   background: var(--sunken);
-  border-radius: 6px;
+  border-radius: 2px;
   padding: 2px 6px;
   word-break: break-all;
 }
@@ -483,7 +500,7 @@ td:last-child {
   position: relative;
   display: inline-flex;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--sunken);
   border: 1px solid var(--line);
 }
@@ -511,7 +528,7 @@ td:last-child {
   font-size: 11.5px;
   min-width: 18px;
   padding: 1px 5px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--line);
   color: var(--ink-2);
   transition: background-color 200ms ease;
@@ -529,7 +546,7 @@ td:last-child {
   left: 0;
   width: var(--w, 0);
   translate: var(--x, 0) 0;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--surface);
   box-shadow: var(--shadow);
   transition:
@@ -540,10 +557,10 @@ td:last-child {
 /* ---------- status emblem ---------- */
 
 /*
- * The logo redrawn in SVG: a front bookmark and the one behind it. data-state
- * is set from the sync status: while syncing the two lean towards each other,
- * the back one settles with a small drop when a sync finishes, and it takes
- * the colour of a warning or error.
+ * The logo redrawn in SVG: the iris M in front and the lavender wings behind
+ * it. data-state is set from the sync status: while syncing the wings fold in
+ * behind the M and open again, they spread out once when a sync finishes, and
+ * they take the colour of a warning or error.
  */
 .emblem {
   flex: none;
@@ -551,21 +568,23 @@ td:last-child {
   overflow: visible;
 }
 
+/* The logo's own colours in both themes, with the white M in the middle. */
 .emblem .front {
-  fill: #4051ea;
+  fill: #263de6;
+  transform-origin: 50px 50px;
+  transition: fill 300ms ease;
+}
+
+.emblem .hole {
+  fill: #fff;
+  transform-origin: 50px 50px;
   transition: fill 300ms ease;
 }
 
 .emblem .back {
-  fill: #a5abfa;
-  transform-origin: 57px 60px;
+  fill: #868bf9;
+  transform-origin: 50px 50px;
   transition: fill 300ms ease;
-}
-
-@media (prefers-color-scheme: dark) {
-  .emblem .front {
-    fill: #6170ff;
-  }
 }
 
 .emblem[data-state='off'] .front {
@@ -584,6 +603,10 @@ td:last-child {
   .emblem[data-state='off'] .back {
     fill: #3a3570;
   }
+
+  .emblem[data-state='off'] .hole {
+    fill: #cfcce4;
+  }
 }
 
 .emblem[data-state='warn'] .back {
@@ -594,7 +617,8 @@ td:last-child {
   fill: #ff6b74;
 }
 
-.emblem[data-state='syncing'] .front {
+.emblem[data-state='syncing'] .front,
+.emblem[data-state='syncing'] .hole {
   animation: sync-front 1.1s ease-in-out infinite;
 }
 
@@ -603,7 +627,7 @@ td:last-child {
 }
 
 .emblem.settled .back {
-  animation: bookmark-drop 620ms var(--ease-spring);
+  animation: wings-spread 620ms var(--ease-spring);
 }
 
 /* ---------- motion ---------- */
@@ -614,27 +638,25 @@ td:last-child {
   }
 }
 
-/* The two bookmarks move along the line of the gap between them. */
+/* The wings fold in behind the M while it swells a little: the two become one. */
 @keyframes sync-front {
   50% {
-    translate: 1.3px 1.5px;
+    scale: 1.03;
   }
 }
 
 @keyframes sync-back {
   50% {
-    translate: -1.3px -1.5px;
+    scale: 0.86 1;
   }
 }
 
-@keyframes bookmark-drop {
+@keyframes wings-spread {
   0% {
-    translate: 0 -10px;
-    scale: 1 0.8;
+    scale: 0.8 1;
   }
   60% {
-    translate: 0 2px;
-    scale: 1 1.06;
+    scale: 1.06 1;
   }
 }
 

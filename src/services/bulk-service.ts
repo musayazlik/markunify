@@ -120,6 +120,7 @@ function plan(jobId: string): Promise<void> {
               bookmarks,
               exclude: special.exclude,
               language: runner.language,
+              ...(runner.nameLanguage ? { nameLanguage: runner.nameLanguage } : {}),
               existingTags,
               complete: (messages, opts) => runner.complete(messages, opts),
             },

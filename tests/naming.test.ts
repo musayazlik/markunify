@@ -14,7 +14,7 @@ describe('naming prompts and replies', () => {
 
   it('asks for every bookmark, in the chosen language or the page’s own', () => {
     const [system, user] = buildNamingPrompt(items, 'tr');
-    expect(system!.content).toContain('"tr"');
+    expect(system!.content).toContain('Türkçe (tr)');
     expect(user!.content).toContain('postgresql.org/docs/current/sql-commands.html');
     expect(user!.content).not.toContain('x=1');
     expect(buildNamingPrompt(items)[0]!.content).toContain("language of the bookmark's current title");
@@ -92,8 +92,8 @@ describe('naming bookmarks in chosen folders', () => {
     const job = (await aiNamingItem.getValue())!;
     expect(job.state).toBe('ready');
     expect(job.proposals.map((p) => p.kind === 'retitle' && p.bookmarkId).sort()).toEqual([ids.pg, ids.inv, ids.pasta].sort());
-    // The UI language went into the prompt.
-    expect(bodies[0]!.messages[0]!.content).toContain('"tr"');
+    // The bookmark language (the panel language unless set otherwise) went into the prompt.
+    expect(bodies[0]!.messages[0]!.content).toContain('Türkçe (tr)');
   });
 
   it('applies the edited titles, and the log can undo them', async () => {

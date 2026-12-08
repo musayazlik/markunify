@@ -131,6 +131,7 @@ async function sortBookmark(id: string, ready: Ready): Promise<SortOutcome | nul
       bookmarks,
       exclude: special.exclude,
       language: runner.language,
+      ...(runner.nameLanguage ? { nameLanguage: runner.nameLanguage } : {}),
       existingTags: (await allTags()).map((x) => x.tag),
       complete: (messages, opts) => runner.complete(messages, opts),
     },

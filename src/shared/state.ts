@@ -1,6 +1,7 @@
 import { storage } from '#imports';
 import type { SiteInfo } from '../core/ai-sort';
 import { AI_PROVIDERS, ANTHROPIC_MODEL, DEFAULT_ANTHROPIC_MODEL, ENDPOINT_MODEL, parseEndpoint, type AiProvider } from '../core/ai-provider';
+import { DEFAULT_BOOKMARK_LANGUAGE, isBookmarkLanguage, type BookmarkLanguage } from '../core/bookmark-language';
 import type { Spend } from '../core/budget';
 import type { TagEntry, TagMap } from '../core/tags';
 import type { TidyProposal } from '../core/tidy';
@@ -46,6 +47,8 @@ export interface Settings {
   semanticEnabled: boolean;
   /** Embedding model; empty = the default for the provider. */
   semanticModel: string;
+  /** Language of folder names and bookmark titles the AI writes (core/bookmark-language.ts); apart from the panel language. */
+  bookmarkLanguage: BookmarkLanguage;
 }
 
 /** Strong at research and judgement; any OpenRouter model ID can be entered in Settings. */
@@ -78,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   digestFrequency: 'off',
   semanticEnabled: false,
   semanticModel: '',
+  bookmarkLanguage: DEFAULT_BOOKMARK_LANGUAGE,
 };
 
 /** On OpenRouter; any embedding model ID (or a model on the user's server) can be set instead. */
@@ -234,7 +238,8 @@ export interface SortLogEntry {
 
 /** One applied tidy-up change (sync/tidy.ts). `bookmarkId` of the log entry is the bookmark or folder. */
 export interface TidyChange {
-  action: 'retitle' | 'rename' | 'merge' | 'remove' | 'move';
+  /** 'create': a folder "Organize bookmarks" made (Undo removes it while it is empty). */
+  action: 'retitle' | 'rename' | 'merge' | 'remove' | 'move' | 'create';
   /** Title or folder name before. */
   before: string;
   after?: string;
@@ -334,6 +339,83 @@ export const sharesItem = storage.defineItem<SharesStore>('local:shares', { fall
 
 /** The current or last "Name bookmarks with AI" run. */
 export const aiNamingItem = storage.defineItem<TidyJob>('local:aiNaming');
+
+/** A folder of the structure an "Organize bookmarks" run proposes (core/organize.ts). */
+export interface OrganizeFolder {
+  /** "n1"... */
+  ref: string;
+  /** The name to give it; the user can change it before applying. */
+  name: string;
+  /** A root folder ref ("f1") or another plan folder. */
+  parentRef: string;
+  /** The existing folder this is; otherwise it is created. */
+  reuse?: { localId: string; title: string; path: string };
+  reason?: string;
+  /** Set when applied: the folder's local ID (created or reused). */
+  localId?: string;
+  applyError?: string;
+}
+
+/** One bookmark the run wants to move, rename or both. */
+export interface OrganizeItem {
+  id: string;
+  bookmarkId: string;
+  title: string;
+  url: string;
+  fromId: string;
+  fromPath: string;
+  /** Target plan folder; undefined = it stays where it is. */
+  folderRef?: string;
+  /** New title; undefined = unchanged. */
+  newTitle?: string;
+  appliedAt?: number;
+  applyError?: string;
+}
+
+/** An "Organize bookmarks" run (services/organize-service.ts). */
+/** A folder as it was when the run started, for the "now" side of the review. */
+export interface OrganizeCurrentFolder {
+  ref: string;
+  localId: string;
+  title: string;
+  path: string;
+  parentLocalId?: string;
+  /** Bookmarks directly in it. */
+  bookmarks: number;
+  fixed: boolean;
+}
+
+export interface OrganizeJob {
+  id: string;
+  /** Folder organised; '' = every top-level folder. */
+  scopeId: string;
+  scopePath: string;
+  /** Bookmark language the names are written in; undefined = each kept its own. */
+  nameLanguage?: string;
+  retitle: boolean;
+  model: string;
+  provider: AiProvider;
+  state: 'planning' | 'ready' | 'applying' | 'done';
+  step: number;
+  steps: number;
+  /** The fixed folders the structure hangs from, by ref. */
+  roots: { ref: string; localId: string; path: string }[];
+  /** The folder structure when the run started. */
+  current?: OrganizeCurrentFolder[];
+  /** The AI gave no usable structure: the current folders stand in for it. */
+  fallback?: boolean;
+  folders: OrganizeFolder[];
+  items: OrganizeItem[];
+  /** Bookmarks looked at. */
+  scanned: number;
+  startedAt: number;
+  cost: number;
+  failures?: number;
+  stopped?: 'cancelled' | 'budget' | 'error' | 'interrupted';
+  stopMessage?: string;
+  applied?: { created: number; renamed: number; moved: number; retitled: number; removed: number; failed: number; backedUp: boolean };
+}
+export const aiOrganizeItem = storage.defineItem<OrganizeJob>('local:aiOrganize');
 
 /** The current (or last) bulk sorting run; written only by the background script. */
 export const aiBulkItem = storage.defineItem<BulkJob>('local:aiBulk');
@@ -449,6 +531,7 @@ export async function getSettings(): Promise<Settings> {
     semanticEnabled: typeof s.semanticEnabled === 'boolean' ? s.semanticEnabled : d.semanticEnabled,
     semanticModel:
       typeof s.semanticModel === 'string' && ENDPOINT_MODEL.test(s.semanticModel.trim()) ? s.semanticModel.trim() : d.semanticModel,
+    bookmarkLanguage: isBookmarkLanguage(s.bookmarkLanguage) ? s.bookmarkLanguage : d.bookmarkLanguage,
   };
 }
 

@@ -10,11 +10,36 @@
   </head>
   <body>
     <!-- Text comes from src/public/_locales (see src/shared/i18n.ts). -->
+    <!-- The byline is the author's own branding and is intentionally not translated. -->
+    <div class="byline">
+      <div class="byline-inner">
+        <a class="byline-name" href="https://musayazlik.com" target="_blank" rel="noopener">Musa Yazlık</a>
+        <div class="byline-links">
+          <a href="https://x.com/musayazlik" target="_blank" rel="noopener" aria-label="Twitter / X" title="Twitter / X">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/musayazlik" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
+            </svg>
+          </a>
+          <a href="https://github.com/musayazlik" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
     <header class="hero">
       <div class="hero-inner">
         <svg id="emblem" class="emblem" data-state="off" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true">
-          <path class="front" d="M23.8 4.1L54.9 4.1A10 10 0 0 1 64.9 14.1L64.9 22.8A7.2 7.2 0 0 1 62.3 28.4L21.3 62.5A4.6 4.6 0 0 1 13.8 59L13.8 14.1A10 10 0 0 1 23.8 4.1Z" />
-          <path class="back" d="M86.2 35.4L86.2 91.4A4.4 4.4 0 0 1 79.1 94.9L57.6 78.6A0.8 0.8 0 0 0 56.6 78.6L36 94.3A4.4 4.4 0 0 1 28.9 90.8L28.9 64.9A5.2 5.2 0 0 1 30.8 60.8L70.7 28.1A9.5 9.5 0 0 1 86.2 35.4Z" />
+          <path class="back" d="M4 22.03L16.02 25.96L30.11 37.98L30.73 39.64L29.28 41.30L11.46 57.46L4 68.65ZM96 22.03L83.98 25.96L69.89 37.98L69.27 39.64L70.72 41.30L88.54 57.46L96 68.65Z" />
+          <path class="hole" d="M30.94 39.85L50 53.32L69.06 39.85L69.06 76.94L50 66.99L30.94 76.94Z" />
+          <path class="front" fill-rule="evenodd" d="M50 22.44L37.53 10.10A19.68 19.68 0 0 0 4 24.10C7.32 23.68 11.46 24.72 16.02 28.45L30.94 39.64L14.36 54.14C9.39 58.70 4.41 62.43 4 66.58A29.01 29.01 0 0 0 33.01 95.59L66.99 95.59A29.01 29.01 0 0 0 96 66.58C95.59 62.43 90.61 58.70 85.64 54.14L69.06 39.64L83.98 28.45C88.54 24.72 92.68 23.68 96 24.10A19.68 19.68 0 0 0 62.47 10.10ZM30.94 39.85L50 53.32L69.06 39.85L69.06 76.94L50 66.99L30.94 76.94Z" />
         </svg>
         <div class="hero-text">
           <div class="row wrap">
@@ -26,7 +51,7 @@
         </div>
         <div class="hero-actions row">
           <button id="connect" class="primary" data-i18n="connectDrive"></button>
-          <button id="disconnect" class="quiet" data-i18n="disconnect" hidden></button>
+          <button id="disconnect" class="danger solid" data-i18n="disconnect" hidden></button>
         </div>
       </div>
       <p id="sync-error" class="notice error small hero-error" hidden></p>
@@ -40,6 +65,7 @@
         <a href="#sec-shared" data-i18n="sharedHeading"></a>
         <a href="#sec-encryption" data-i18n="encHeading"></a>
         <a href="#import" data-i18n="importHeading"></a>
+        <a href="#organize" data-i18n="organizeNav"></a>
         <a href="#ai" data-i18n="aiHeading"></a>
       </nav>
 
@@ -338,6 +364,95 @@
           <p id="import-result" class="notice ok small" role="status" hidden></p>
         </section>
 
+        <!-- Organize bookmarks: the AI proposes a folder structure and names; the user edits and applies. -->
+        <section id="organize" class="section" aria-labelledby="organize-h">
+          <h2 id="organize-h" data-i18n="organizeHeading"></h2>
+          <p class="muted" data-i18n="organizeIntro"></p>
+
+          <div class="notice organize-info">
+            <strong data-i18n="organizeInfoTitle"></strong>
+            <ol class="organize-steps">
+              <li data-i18n="organizeInfoScan"></li>
+              <li data-i18n="organizeInfoReview"></li>
+              <li data-i18n="organizeInfoSafe"></li>
+            </ol>
+          </div>
+
+          <div class="panel">
+            <div class="setting">
+              <div class="setting-text">
+                <label for="bookmarkLanguage" data-i18n="bookmarkLanguageLabel"></label>
+                <p id="bookmark-language-help" class="muted small"></p>
+              </div>
+              <select id="bookmarkLanguage"></select>
+            </div>
+            <div class="setting">
+              <div class="setting-text">
+                <label for="organize-scope" data-i18n="organizeScopeLabel"></label>
+                <p class="muted small" data-i18n="organizeScopeHelp"></p>
+              </div>
+              <select id="organize-scope"></select>
+            </div>
+            <div class="setting">
+              <div class="setting-text">
+                <label for="organize-retitle" data-i18n="organizeRetitleLabel"></label>
+                <p class="muted small" data-i18n="organizeRetitleHelp"></p>
+              </div>
+              <input id="organize-retitle" type="checkbox" checked />
+            </div>
+            <div class="panel-block stack">
+              <p id="organize-estimate" class="muted small" role="status"></p>
+              <div class="row wrap">
+                <button id="organize-start" class="primary" data-i18n="organizeStart"></button>
+                <a id="organize-setup" class="button" href="#ai" data-i18n="organizeSetupAi" hidden></a>
+              </div>
+            </div>
+          </div>
+
+          <div id="organize-run" class="panel" hidden>
+            <div class="panel-block stack">
+              <div class="bulk-head">
+                <div class="stack tight">
+                  <strong id="organize-title"></strong>
+                  <span id="organize-meta" class="muted small"></span>
+                </div>
+                <span id="organize-cost" class="pill"></span>
+              </div>
+              <div id="organize-gauge" class="bulk-gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+              <p id="organize-note" class="notice small" role="status" hidden></p>
+              <div id="organize-summary" class="row wrap organize-summary"></div>
+              <p id="organize-review-help" class="muted small" data-i18n="organizeReviewHelp" hidden></p>
+              <div id="organize-toolbar" class="bulk-toolbar" hidden>
+                <label class="tick-label">
+                  <input id="organize-all" type="checkbox" class="tick" />
+                  <span class="small" data-i18n="organizeAll"></span>
+                </label>
+                <span id="organize-selected" class="muted small"></span>
+              </div>
+              <div id="organize-compare" class="organize-compare">
+                <div class="organize-side">
+                  <h3 class="organize-side-head" data-i18n="organizeNowHeading"></h3>
+                  <ul id="organize-now" class="organize-tree organize-now"></ul>
+                </div>
+                <div class="organize-side">
+                  <h3 class="organize-side-head" data-i18n="organizeNextHeading"></h3>
+                  <ul id="organize-tree" class="organize-tree"></ul>
+                </div>
+              </div>
+              <label id="organize-remove-empty-row" class="tick-label" hidden>
+                <input id="organize-remove-empty" type="checkbox" class="tick" checked />
+                <span class="small" data-i18n="organizeRemoveEmpty"></span>
+              </label>
+              <div class="row wrap bulk-actions">
+                <button id="organize-apply" class="primary"></button>
+                <button id="organize-stop" data-i18n="aiBulkStop"></button>
+                <button id="organize-discard" class="quiet"></button>
+                <a id="organize-log" class="button" href="./sorter-log.html" data-i18n="aiOpenLog" hidden></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="ai" class="section" aria-labelledby="ai-h">
           <div class="section-head">
             <h2 id="ai-h" data-i18n="aiHeading"></h2>
@@ -398,9 +513,7 @@
                 <p id="ai-anthropic-model-help" class="muted small"></p>
               </div>
               <div class="key-row">
-                <input id="ai-anthropic-model" list="ai-anthropic-models" autocomplete="off" spellcheck="false" maxlength="80" placeholder="claude-opus-5-5" />
-                <datalist id="ai-anthropic-models"></datalist>
-                <button id="ai-anthropic-model-save" data-i18n="aiKeySave"></button>
+                <select id="ai-anthropic-model"></select>
               </div>
             </div>
             <!-- OpenAI-compatible endpoint (Ollama, LM Studio, vLLM, ...). -->
@@ -413,6 +526,10 @@
                 <input id="ai-endpoint" type="url" autocomplete="off" spellcheck="false" maxlength="300" placeholder="http://localhost:11434/v1" />
                 <button id="ai-endpoint-save" data-i18n="aiKeySave"></button>
                 <button id="ai-endpoint-test" data-i18n="aiTest"></button>
+              </div>
+              <div class="endpoint-presets" role="group" data-i18n-aria-label="aiEndpointPresets">
+                <span class="muted small" data-i18n="aiEndpointPresets"></span>
+                <div id="ai-endpoint-presets" class="row wrap"></div>
               </div>
               <p class="muted small" data-i18n="aiEndpointHelp"></p>
             </div>

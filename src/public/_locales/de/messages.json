@@ -138,7 +138,7 @@
     "message": "Sprache"
   },
   "languageHelp": {
-    "message": "Die Sprache von Markunify in diesem Browser. Der Name der Erweiterung in der Liste des Browsers folgt der Sprache des Browsers."
+    "message": "Die Sprache von Markunify in diesem Browser. Der Name der Erweiterung in der Liste des Browsers folgt der Sprache des Browsers. Lesezeichennamen haben eine eigene Sprache, die Sie auf der Seite „Ordnen“ festlegen."
   },
   "languageAuto": {
     "message": "Sprache des Browsers"
@@ -384,7 +384,7 @@
     "message": "Das Hintergrundskript hat nicht geantwortet."
   },
   "aiHeading": {
-    "message": "KI-Sortierung (OpenRouter)"
+    "message": "KI-Sortierung"
   },
   "aiOpenLog": {
     "message": "Sortierprotokoll öffnen"
@@ -429,7 +429,10 @@
     "message": "Claude-Modell"
   },
   "aiAnthropicModelHelp": {
-    "message": "Standard: {1}, das gründlichste. claude-sonnet-5-5 und claude-haiku-5-5 sind schneller und günstiger. „Testen\" oben listet die Modelle, die Ihr Schlüssel nutzen kann."
+    "message": "Standard: {1}, das gründlichste. Sonnet und Haiku sind schneller und günstiger. Sobald Ihr Schlüssel gespeichert ist, zeigt die Liste die Modelle, die er nutzen kann."
+  },
+  "aiModelDefault": {
+    "message": "Standard"
   },
   "aiAnthropicModelInvalid": {
     "message": "Keine Claude-Modell-ID (zum Beispiel claude-opus-5-5)."
@@ -1338,7 +1341,16 @@
     "message": "Serveradresse"
   },
   "aiEndpointHelp": {
-    "message": "Die Basisadresse der OpenAI-kompatiblen API, z. B. http://localhost:11434/v1 für Ollama oder http://localhost:1234/v1 für LM Studio. Markunify bittet nur um die Berechtigung, diese Adresse zu kontaktieren."
+    "message": "Die Basisadresse der OpenAI-kompatiblen API, z. B. http://localhost:20128/v1 für 9router, http://localhost:11434/v1 für Ollama oder http://localhost:1234/v1 für LM Studio. Markunify bittet nur um die Berechtigung, diese Adresse zu kontaktieren."
+  },
+  "aiEndpointPresets": {
+    "message": "Schnelleinrichtung:"
+  },
+  "aiEndpointPresetKey": {
+    "message": "{1}-Adresse gespeichert. Füge unten einen API-Schlüssel aus dem {1}-Dashboard ein."
+  },
+  "aiEndpointKeyNeeded": {
+    "message": "{1} braucht einen API-Schlüssel: Erstelle ihn im {1}-Dashboard unter API Keys und füge ihn hier ein."
   },
   "aiEndpointNone": {
     "message": "Keine Adresse gespeichert."
@@ -1368,7 +1380,7 @@
     "message": "Modell"
   },
   "aiEndpointModelHelp": {
-    "message": "Der Modellname, wie der Server ihn kennt, z. B. llama3.2:3b oder qwen3:8b. „Testen“ oben listet die Modelle des Servers auf."
+    "message": "Der Modellname, wie der Server ihn kennt, z. B. llama3.2:3b oder ein 9router-Modell bzw. -Combo wie cc/claude-sonnet-4-5. „Testen“ oben listet die Modelle des Servers auf."
   },
   "aiEndpointModelInvalid": {
     "message": "Geben Sie den Modellnamen so ein, wie der Server ihn auflistet (Buchstaben, Ziffern und . : / @ + - _)."
@@ -1383,7 +1395,7 @@
     "message": "Kein Schlüssel gespeichert. Lokale Server brauchen meist keinen."
   },
   "aiEndpointKeyHelp": {
-    "message": "Wird nur an die obige Adresse als Bearer-Token gesendet. Nur in diesem Browser gespeichert, nie zu Google Drive hochgeladen."
+    "message": "Wird nur an die obige Adresse als Bearer-Token gesendet (9router: im Dashboard unter API Keys erstellen). Nur in diesem Browser gespeichert, nie zu Google Drive hochgeladen."
   },
   "aiEndpointKeyRejected": {
     "message": "Der Server hat den Schlüssel abgelehnt. Prüfen Sie den Schlüssel oder entfernen Sie ihn, falls der Server keinen braucht."
@@ -1784,6 +1796,9 @@
   "digestHeading": {
     "message": "Wiederentdecken"
   },
+  "digestDesc": {
+    "message": "Hier tauchen Seiten wieder auf, die du gespeichert, aber mindestens 60 Tage nicht geöffnet hast: zwei ähneln deinen letzten Speicherungen, der Rest wird zufällig ausgewählt. Ein Klick auf den Titel öffnet die Seite; Behalten lässt alles wie es ist, Archivieren verschiebt den Eintrag in den Archivordner, Löschen entfernt ihn. So kommen vergessene Entdeckungen zurück und deine Lesezeichen bleiben schlank."
+  },
   "digestRelated": {
     "message": "Wie „{1}“, das Sie zuletzt gespeichert haben"
   },
@@ -1959,7 +1974,7 @@
     "message": "Jede Seite lesen (langsamer, genauer, teurer)"
   },
   "namingUiLanguage": {
-    "message": "Titel in meiner Sprache schreiben"
+    "message": "Titel in der Sprache der Lesezeichen schreiben (auf der Seite „Ordnen“ festgelegt)"
   },
   "namingStart": {
     "message": "Titel vorschlagen"
@@ -2296,5 +2311,254 @@
   },
   "aiAssistantLastDay": {
     "message": "vor {1} T."
+  },
+  "organizeNav": {
+    "message": "Ordnen"
+  },
+  "organizeHeading": {
+    "message": "Lesezeichen mit KI ordnen"
+  },
+  "organizeIntro": {
+    "message": "Die KI liest Ihre ganze Lesezeichenstruktur, schlägt einen klaren Ordnerbaum mit guten Namen vor und ordnet jedes Lesezeichen darin ein. Nichts ändert sich, bevor Sie es anwenden."
+  },
+  "organizeInfoTitle": {
+    "message": "So funktioniert es"
+  },
+  "organizeInfoScan": {
+    "message": "Scannen: Ihre Ordner sowie Titel und Adressen der Lesezeichen gehen an die gewählte KI. Sie entwirft den Ordnerbaum und wählt für jedes Lesezeichen einen Ordner."
+  },
+  "organizeInfoReview": {
+    "message": "Prüfen: Benennen Sie Ordner um, entfernen Sie Häkchen bei unerwünschten Ordnern oder Lesezeichen, ändern Sie Titel oder schicken Sie ein Lesezeichen in einen anderen Ordner."
+  },
+  "organizeInfoSafe": {
+    "message": "Anwenden: Ist die Synchronisierung verbunden, wird zuerst eine Sicherung erstellt. Jede Änderung lässt sich im Sortierprotokoll einzeln rückgängig machen."
+  },
+  "bookmarkLanguageLabel": {
+    "message": "Sprache der Lesezeichen"
+  },
+  "bookmarkLanguageHelp": {
+    "message": "Neue Ordnernamen und Lesezeichentitel werden in dieser Sprache geschrieben – hier und wenn die KI Lesezeichen sortiert oder benennt. Sie ist unabhängig von der Sprache der Oberfläche ({1}), die nur die Bildschirme von Markunify ändert."
+  },
+  "bookmarkLanguageHelpKeep": {
+    "message": "Namen bleiben in ihrer jetzigen Sprache. Die Sprache der Oberfläche ({1}) ändert nur die Bildschirme von Markunify."
+  },
+  "bookmarkLanguageUi": {
+    "message": "Wie die Oberfläche ({1})"
+  },
+  "bookmarkLanguageKeep": {
+    "message": "Sprache jedes Namens beibehalten"
+  },
+  "bookmarkLanguageKeepShort": {
+    "message": "ihre jetzige Sprache"
+  },
+  "bookmarkLanguageSaved": {
+    "message": "Lesezeichen werden jetzt so benannt: {1}."
+  },
+  "organizeScopeLabel": {
+    "message": "Was geordnet wird"
+  },
+  "organizeScopeHelp": {
+    "message": "Die ganze Bibliothek oder nur ein Ordner mit allem darin."
+  },
+  "organizeScopeAll": {
+    "message": "Ganze Bibliothek"
+  },
+  "organizeRetitleLabel": {
+    "message": "Auch bessere Titel vorschlagen"
+  },
+  "organizeRetitleHelp": {
+    "message": "Lange oder unordentliche Titel bekommen einen kurzen, klaren Titel in der Sprache der Lesezeichen."
+  },
+  "organizeStart": {
+    "message": "Scannen und vorschlagen"
+  },
+  "organizeSetupAi": {
+    "message": "KI einrichten"
+  },
+  "organizeEstimateSize": {
+    "message": "{1} Lesezeichen in {2} Ordnern, Namen: {3}."
+  },
+  "organizeReviewHelp": {
+    "message": "Haken Sie an, was angewendet werden soll. Klicken Sie auf einen Ordnernamen, um ihn umzubenennen. Öffnen Sie einen Ordner, um seine Lesezeichen zu sehen, Titel zu ändern oder sie zu verschieben."
+  },
+  "organizeAll": {
+    "message": "Alle auswählen"
+  },
+  "organizeRemoveEmpty": {
+    "message": "Leer gewordene Ordner entfernen"
+  },
+  "organizeAriaItem": {
+    "message": "Änderung für {1} anwenden"
+  },
+  "organizeAriaReuse": {
+    "message": "Ordner {1} umbenennen oder verschieben"
+  },
+  "organizeAriaCreate": {
+    "message": "Ordner {1} erstellen"
+  },
+  "organizeFrom": {
+    "message": "jetzt in {1}"
+  },
+  "organizeFolderOffShort": {
+    "message": "sein Ordner ist abgewählt"
+  },
+  "organizeMoveLabel": {
+    "message": "Ordner für {1}"
+  },
+  "organizeStay": {
+    "message": "Bleibt, wo es ist"
+  },
+  "organizeStayGroup": {
+    "message": "Bleiben, wo sie sind"
+  },
+  "organizeNameLabel": {
+    "message": "Name des Ordners {1}"
+  },
+  "organizeRenamed": {
+    "message": "war „{1}“"
+  },
+  "organizeExisting": {
+    "message": "vorhanden"
+  },
+  "organizeNew": {
+    "message": "neu"
+  },
+  "organizeApplied": {
+    "message": "{1} Ordner erstellt, {2} umbenannt, {3} Lesezeichen verschoben, {4} Titel geändert und {5} leere Ordner entfernt."
+  },
+  "organizeAppliedFailed_one": {
+    "message": "1 Änderung ist fehlgeschlagen."
+  },
+  "organizeAppliedFailed_other": {
+    "message": "{1} Änderungen sind fehlgeschlagen."
+  },
+  "organizeUndoHint": {
+    "message": "Jede Änderung lässt sich im Sortierprotokoll rückgängig machen."
+  },
+  "organizeNothing": {
+    "message": "Ihre Lesezeichen sind schon gut geordnet: Die KI hat keine Änderungen vorgeschlagen."
+  },
+  "organizeMeta": {
+    "message": "{1} Lesezeichen gescannt · Namen: {2}"
+  },
+  "organizeConfirmStart": {
+    "message": "Lesezeichen scannen und die KI um eine neue Struktur bitten?\n\n{1}"
+  },
+  "organizeConfirmApply": {
+    "message": "Die angehakten Ordner und {1} Lesezeichenänderungen anwenden? Zuerst wird eine Sicherung erstellt, jede Änderung lässt sich rückgängig machen."
+  },
+  "organizeConfirmApplyNoBackup": {
+    "message": "Die angehakten Ordner und {1} Lesezeichenänderungen anwenden? Die Synchronisierung ist nicht verbunden, daher gibt es keine Sicherung; jede Änderung lässt sich trotzdem im Sortierprotokoll rückgängig machen."
+  },
+  "organizeSumNew_one": {
+    "message": "1 neuer Ordner"
+  },
+  "organizeSumNew_other": {
+    "message": "{1} neue Ordner"
+  },
+  "organizeSumRenamed_one": {
+    "message": "1 umbenannt"
+  },
+  "organizeSumRenamed_other": {
+    "message": "{1} umbenannt"
+  },
+  "organizeSumMoves_one": {
+    "message": "1 Verschiebung"
+  },
+  "organizeSumMoves_other": {
+    "message": "{1} Verschiebungen"
+  },
+  "organizeSumTitles_one": {
+    "message": "1 neuer Titel"
+  },
+  "organizeSumTitles_other": {
+    "message": "{1} neue Titel"
+  },
+  "organizeSelected_one": {
+    "message": "1 Lesezeichen ausgewählt"
+  },
+  "organizeSelected_other": {
+    "message": "{1} Lesezeichen ausgewählt"
+  },
+  "organizeApply_one": {
+    "message": "Anwenden (1)"
+  },
+  "organizeApply_other": {
+    "message": "Anwenden ({1})"
+  },
+  "organizeWaitingPlan": {
+    "message": "Die KI entwirft den Ordnerbaum …"
+  },
+  "organizeWaitingFiling": {
+    "message": "Die KI ordnet die Lesezeichen in die Ordner ein …"
+  },
+  "organizePlanningTitle": {
+    "message": "Wird geordnet: {1}"
+  },
+  "organizeReadyTitle": {
+    "message": "Vorgeschlagene Struktur: {1}"
+  },
+  "organizeDoneTitle": {
+    "message": "Geordnet: {1}"
+  },
+  "organizeNoBuiltin": {
+    "message": "Das Modell auf dem Gerät ist zu klein, um einen Ordnerbaum zu planen. Wählen Sie im KI-Bereich einen anderen Anbieter."
+  },
+  "organizeEmpty": {
+    "message": "Hier gibt es keine Lesezeichen zum Ordnen."
+  },
+  "organizeNoPlan": {
+    "message": "Die KI hat keinen brauchbaren Ordnerplan geliefert. Versuchen Sie es erneut oder mit einem anderen Modell."
+  },
+  "organizeInvalidName": {
+    "message": "Geben Sie einen Ordnernamen ein (höchstens 60 Zeichen)."
+  },
+  "organizeNameTaken": {
+    "message": "Dort gibt es schon einen Ordner namens „{1}“."
+  },
+  "organizeFolderMissing": {
+    "message": "Ein Ordner aus dem Plan existiert nicht mehr. Scannen Sie erneut."
+  },
+  "organizeFolderOff": {
+    "message": "Der neue Ordner „{1}“ ist abgewählt, daher kann nichts hinein."
+  },
+  "organizeBookmarkGone": {
+    "message": "Dieses Lesezeichen wurde nach dem Scan verschoben oder gelöscht."
+  },
+  "tidyLogCreate": {
+    "message": "Ordner „{1}“ erstellt"
+  },
+  "organizeNowHeading": {
+    "message": "Jetzt"
+  },
+  "organizeNextHeading": {
+    "message": "Vorschlag"
+  },
+  "organizeNowRenamed": {
+    "message": "→ {1}"
+  },
+  "organizeNowMoved": {
+    "message": "wird verschoben"
+  },
+  "organizeNowEmptied": {
+    "message": "wird leer"
+  },
+  "organizeNowOut_one": {
+    "message": "1 Lesezeichen geht in einen anderen Ordner"
+  },
+  "organizeNowOut_other": {
+    "message": "{1} Lesezeichen gehen in andere Ordner"
+  },
+  "organizeNowIn_one": {
+    "message": "1 Lesezeichen kommt hinzu"
+  },
+  "organizeNowIn_other": {
+    "message": "{1} Lesezeichen kommen hinzu"
+  },
+  "organizeNextEmpty": {
+    "message": "Noch kein Vorschlag."
+  },
+  "organizeFallbackNote": {
+    "message": "Die KI konnte keinen neuen Ordnerbaum entwerfen, daher werden Ihre jetzigen Ordner verwendet: Die Lesezeichen werden darin eingeordnet und bekommen klarere Titel. Für eine neue Struktur erneut versuchen oder ein anderes Modell wählen."
   }
 }

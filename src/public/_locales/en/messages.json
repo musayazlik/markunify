@@ -141,7 +141,7 @@
     "message": "Language"
   },
   "languageHelp": {
-    "message": "Markunify's language in this browser. The extension's name in the browser's list follows the browser's language."
+    "message": "Markunify's language in this browser. The extension's name in the browser's list follows the browser's language. Bookmark names have a language of their own, set on the Organize page."
   },
   "languageAuto": {
     "message": "Browser language"
@@ -389,7 +389,7 @@
     "message": "The background script did not answer."
   },
   "aiHeading": {
-    "message": "AI sorting (OpenRouter)"
+    "message": "AI sorting"
   },
   "aiOpenLog": {
     "message": "Open sorting log"
@@ -434,7 +434,10 @@
     "message": "Claude model"
   },
   "aiAnthropicModelHelp": {
-    "message": "Default: {1}, the most thorough. claude-sonnet-5-5 and claude-haiku-5-5 are faster and cheaper. \"Test\" above lists the models your key can use."
+    "message": "Default: {1}, the most thorough. Sonnet and Haiku are faster and cheaper. Once your key is saved, the list shows the models your key can use."
+  },
+  "aiModelDefault": {
+    "message": "default"
   },
   "aiAnthropicModelInvalid": {
     "message": "Not a Claude model ID (for example claude-opus-5-5)."
@@ -1343,7 +1346,16 @@
     "message": "Server address"
   },
   "aiEndpointHelp": {
-    "message": "The base address of the OpenAI-compatible API, e.g. http://localhost:11434/v1 for Ollama or http://localhost:1234/v1 for LM Studio. Markunify asks for permission to contact this address only."
+    "message": "The base address of the OpenAI-compatible API, e.g. http://localhost:20128/v1 for 9router, http://localhost:11434/v1 for Ollama or http://localhost:1234/v1 for LM Studio. Markunify asks for permission to contact this address only."
+  },
+  "aiEndpointPresets": {
+    "message": "Quick setup:"
+  },
+  "aiEndpointPresetKey": {
+    "message": "{1} address saved. Paste an API key from the {1} dashboard below."
+  },
+  "aiEndpointKeyNeeded": {
+    "message": "{1} needs an API key: create one under API Keys in the {1} dashboard and paste it here."
   },
   "aiEndpointNone": {
     "message": "No address saved."
@@ -1373,7 +1385,7 @@
     "message": "Model"
   },
   "aiEndpointModelHelp": {
-    "message": "The model name as the server knows it, e.g. llama3.2:3b or qwen3:8b. \"Test\" above lists the models the server offers."
+    "message": "The model name as the server knows it, e.g. llama3.2:3b, or a 9router model or combo such as cc/claude-sonnet-4-5. \"Test\" above lists the models the server offers."
   },
   "aiEndpointModelInvalid": {
     "message": "Enter the model name as the server lists it (letters, digits and . : / @ + - _)."
@@ -1388,7 +1400,7 @@
     "message": "No key saved. Local servers usually need none."
   },
   "aiEndpointKeyHelp": {
-    "message": "Sent as a Bearer token to the address above only. Stored in this browser only, never uploaded to Google Drive."
+    "message": "Sent as a Bearer token to the address above only (9router: create one under API Keys in its dashboard). Stored in this browser only, never uploaded to Google Drive."
   },
   "aiEndpointKeyRejected": {
     "message": "The server rejected the key. Check the key, or remove it if the server needs none."
@@ -1789,6 +1801,9 @@
   "digestHeading": {
     "message": "Rediscover"
   },
+  "digestDesc": {
+    "message": "Pages you saved but haven't opened for at least 60 days resurface here: two of them resemble your recent saves, the rest are picked at random. Click a title to open the page; Keep leaves it as is, Archive moves it to your Archive folder, Delete removes it. That way forgotten finds come back and your bookmarks stay lean."
+  },
   "digestRelated": {
     "message": "Like \"{1}\", which you saved lately"
   },
@@ -1964,7 +1979,7 @@
     "message": "Read each page (slower, more accurate, costs more)"
   },
   "namingUiLanguage": {
-    "message": "Write the titles in my language"
+    "message": "Write the titles in the bookmark language (set on the Organize page)"
   },
   "namingStart": {
     "message": "Propose titles"
@@ -2301,5 +2316,254 @@
   },
   "aiAssistantLastDay": {
     "message": "{1} d ago"
+  },
+  "organizeNav": {
+    "message": "Organize"
+  },
+  "organizeHeading": {
+    "message": "Organize bookmarks with AI"
+  },
+  "organizeIntro": {
+    "message": "The AI reads your whole bookmark structure, suggests a clear folder tree with good names, and files every bookmark into it. Nothing changes until you apply it."
+  },
+  "organizeInfoTitle": {
+    "message": "How it works"
+  },
+  "organizeInfoScan": {
+    "message": "Scan: your folders and bookmark titles and addresses are sent to the AI you chose, which designs the folder tree and picks a folder for each bookmark."
+  },
+  "organizeInfoReview": {
+    "message": "Review: rename any folder, untick folders or bookmarks you don’t want, change a title, or send a bookmark to another folder."
+  },
+  "organizeInfoSafe": {
+    "message": "Apply: a backup is taken first when sync is connected, and every change can be undone one by one from the sorting log."
+  },
+  "bookmarkLanguageLabel": {
+    "message": "Bookmark language"
+  },
+  "bookmarkLanguageHelp": {
+    "message": "New folder names and bookmark titles are written in this language, here and when the AI sorts or names bookmarks. It is separate from the panel language ({1}), which only changes Markunify’s own screens."
+  },
+  "bookmarkLanguageHelpKeep": {
+    "message": "Names stay in the language they are in now. The panel language ({1}) only changes Markunify’s own screens."
+  },
+  "bookmarkLanguageUi": {
+    "message": "Same as the panel ({1})"
+  },
+  "bookmarkLanguageKeep": {
+    "message": "Keep each name’s language"
+  },
+  "bookmarkLanguageKeepShort": {
+    "message": "their current language"
+  },
+  "bookmarkLanguageSaved": {
+    "message": "Bookmarks will be named in {1}."
+  },
+  "organizeScopeLabel": {
+    "message": "What to organize"
+  },
+  "organizeScopeHelp": {
+    "message": "The whole library, or only one folder and everything in it."
+  },
+  "organizeScopeAll": {
+    "message": "Whole library"
+  },
+  "organizeRetitleLabel": {
+    "message": "Also suggest better titles"
+  },
+  "organizeRetitleHelp": {
+    "message": "Long or messy bookmark titles get a short, clear title in the bookmark language."
+  },
+  "organizeStart": {
+    "message": "Scan and suggest"
+  },
+  "organizeSetupAi": {
+    "message": "Set up AI"
+  },
+  "organizeEstimateSize": {
+    "message": "{1} bookmarks in {2} folders, named in {3}."
+  },
+  "organizeReviewHelp": {
+    "message": "Tick what to apply. Click a folder’s name to rename it. Open a folder to see its bookmarks, change their titles or send them to another folder."
+  },
+  "organizeAll": {
+    "message": "Select all"
+  },
+  "organizeRemoveEmpty": {
+    "message": "Remove folders left empty"
+  },
+  "organizeAriaItem": {
+    "message": "Apply the change for {1}"
+  },
+  "organizeAriaReuse": {
+    "message": "Rename or move the folder {1}"
+  },
+  "organizeAriaCreate": {
+    "message": "Create the folder {1}"
+  },
+  "organizeFrom": {
+    "message": "now in {1}"
+  },
+  "organizeFolderOffShort": {
+    "message": "its folder is unticked"
+  },
+  "organizeMoveLabel": {
+    "message": "Folder for {1}"
+  },
+  "organizeStay": {
+    "message": "Stay where it is"
+  },
+  "organizeStayGroup": {
+    "message": "Staying where they are"
+  },
+  "organizeNameLabel": {
+    "message": "Name of the folder {1}"
+  },
+  "organizeRenamed": {
+    "message": "was “{1}”"
+  },
+  "organizeExisting": {
+    "message": "existing"
+  },
+  "organizeNew": {
+    "message": "new"
+  },
+  "organizeApplied": {
+    "message": "Created {1} folders, renamed {2}, moved {3} bookmarks, retitled {4} and removed {5} empty folders."
+  },
+  "organizeAppliedFailed_one": {
+    "message": "1 change failed."
+  },
+  "organizeAppliedFailed_other": {
+    "message": "{1} changes failed."
+  },
+  "organizeUndoHint": {
+    "message": "Each change can be undone from the sorting log."
+  },
+  "organizeNothing": {
+    "message": "Your bookmarks already look well organized: the AI suggested no changes."
+  },
+  "organizeMeta": {
+    "message": "{1} bookmarks scanned · names in {2}"
+  },
+  "organizeConfirmStart": {
+    "message": "Scan the bookmarks and ask the AI for a new structure?\n\n{1}"
+  },
+  "organizeConfirmApply": {
+    "message": "Apply the ticked folders and {1} bookmark changes? A backup is taken first, and each change can be undone."
+  },
+  "organizeConfirmApplyNoBackup": {
+    "message": "Apply the ticked folders and {1} bookmark changes? Sync is not connected, so no backup is taken; each change can still be undone from the sorting log."
+  },
+  "organizeSumNew_one": {
+    "message": "1 new folder"
+  },
+  "organizeSumNew_other": {
+    "message": "{1} new folders"
+  },
+  "organizeSumRenamed_one": {
+    "message": "1 renamed"
+  },
+  "organizeSumRenamed_other": {
+    "message": "{1} renamed"
+  },
+  "organizeSumMoves_one": {
+    "message": "1 move"
+  },
+  "organizeSumMoves_other": {
+    "message": "{1} moves"
+  },
+  "organizeSumTitles_one": {
+    "message": "1 new title"
+  },
+  "organizeSumTitles_other": {
+    "message": "{1} new titles"
+  },
+  "organizeSelected_one": {
+    "message": "1 bookmark selected"
+  },
+  "organizeSelected_other": {
+    "message": "{1} bookmarks selected"
+  },
+  "organizeApply_one": {
+    "message": "Apply (1)"
+  },
+  "organizeApply_other": {
+    "message": "Apply ({1})"
+  },
+  "organizeWaitingPlan": {
+    "message": "The AI is designing the folder tree…"
+  },
+  "organizeWaitingFiling": {
+    "message": "The AI is filing bookmarks into the folders…"
+  },
+  "organizePlanningTitle": {
+    "message": "Organizing: {1}"
+  },
+  "organizeReadyTitle": {
+    "message": "Suggested structure: {1}"
+  },
+  "organizeDoneTitle": {
+    "message": "Organized: {1}"
+  },
+  "organizeNoBuiltin": {
+    "message": "The on-device model is too small to plan a folder tree. Choose another AI provider in the AI section."
+  },
+  "organizeEmpty": {
+    "message": "There are no bookmarks to organize here."
+  },
+  "organizeNoPlan": {
+    "message": "The AI did not return a usable folder plan. Try again, or try another model."
+  },
+  "organizeInvalidName": {
+    "message": "Enter a folder name (up to 60 characters)."
+  },
+  "organizeNameTaken": {
+    "message": "There is already a folder named “{1}” there."
+  },
+  "organizeFolderMissing": {
+    "message": "A folder in the plan is no longer there. Scan again."
+  },
+  "organizeFolderOff": {
+    "message": "The new folder “{1}” is unticked, so nothing can go into it."
+  },
+  "organizeBookmarkGone": {
+    "message": "This bookmark was moved or deleted after the scan."
+  },
+  "tidyLogCreate": {
+    "message": "Folder “{1}” created"
+  },
+  "organizeNowHeading": {
+    "message": "Now"
+  },
+  "organizeNextHeading": {
+    "message": "Proposed"
+  },
+  "organizeNowRenamed": {
+    "message": "→ {1}"
+  },
+  "organizeNowMoved": {
+    "message": "moves"
+  },
+  "organizeNowEmptied": {
+    "message": "empties"
+  },
+  "organizeNowOut_one": {
+    "message": "1 bookmark goes elsewhere"
+  },
+  "organizeNowOut_other": {
+    "message": "{1} bookmarks go elsewhere"
+  },
+  "organizeNowIn_one": {
+    "message": "1 bookmark comes in"
+  },
+  "organizeNowIn_other": {
+    "message": "{1} bookmarks come in"
+  },
+  "organizeNextEmpty": {
+    "message": "No proposal yet."
+  },
+  "organizeFallbackNote": {
+    "message": "The AI could not design a new folder tree, so your current folders are used: bookmarks are filed into them and given clearer titles. Try again or pick another model for a new structure."
   }
 }

@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import {
   builtinLanguage,
+  ENDPOINT_MODEL,
+  ENDPOINT_PRESETS,
+  endpointPreset,
   isLocalEndpoint,
   parseEndpoint,
   parseModelIds,
@@ -42,6 +45,27 @@ describe('parseEndpoint', () => {
     for (const url of ['http://ai.example.com/v1', 'http://8.8.8.8/v1', 'http://172.32.0.1/v1']) {
       expect(isLocalEndpoint(parseEndpoint(url)!), url).toBe(false);
     }
+  });
+});
+
+describe('endpoint presets', () => {
+  it('are valid local base addresses', () => {
+    for (const p of ENDPOINT_PRESETS) {
+      const e = parseEndpoint(p.base);
+      expect(e?.base, p.id).toBe(p.base);
+      expect(isLocalEndpoint(e!), p.id).toBe(true);
+    }
+  });
+
+  it('point 9router at its default port and ask for its dashboard key', () => {
+    expect(endpointPreset('http://localhost:20128/v1/')).toMatchObject({ id: '9router', needsKey: true });
+    expect(endpointPreset('http://localhost:20128/v1/chat/completions')?.id).toBe('9router');
+    expect(endpointPreset('http://192.168.1.5:20128/v1')).toBeUndefined();
+    expect(endpointPreset('')).toBeUndefined();
+  });
+
+  it('accept 9router model and combo names', () => {
+    for (const id of ['cc/claude-sonnet-4-5', 'if/kimi-k2-thinking', 'gh/gpt-5.1-codex', 'my-combo']) expect(ENDPOINT_MODEL.test(id), id).toBe(true);
   });
 });
 

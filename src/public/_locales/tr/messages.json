@@ -138,7 +138,7 @@
     "message": "Dil"
   },
   "languageHelp": {
-    "message": "Markunify'ın bu tarayıcıdaki dili. Eklentinin tarayıcı listesindeki adı tarayıcının dilini izler."
+    "message": "Markunify'ın bu tarayıcıdaki dili. Eklentinin tarayıcı listesindeki adı tarayıcının dilini izler. Yer imi adlarının dili ayrıdır; Düzenle sayfasından seçilir."
   },
   "languageAuto": {
     "message": "Tarayıcı dili"
@@ -384,7 +384,7 @@
     "message": "Eklentinin arka plan betiği yanıt vermedi."
   },
   "aiHeading": {
-    "message": "Yapay zekâ ile düzenleme (OpenRouter)"
+    "message": "Yapay zekâ ile düzenleme"
   },
   "aiOpenLog": {
     "message": "Düzenleme kaydını aç"
@@ -429,7 +429,10 @@
     "message": "Claude modeli"
   },
   "aiAnthropicModelHelp": {
-    "message": "Varsayılan: {1}, en titiz olanı. claude-sonnet-5-5 ve claude-haiku-5-5 daha hızlı ve ucuzdur. Yukarıdaki \"Dene\", anahtarınızın kullanabildiği modelleri listeler."
+    "message": "Varsayılan: {1}, en titiz olanı. Sonnet ve Haiku daha hızlı ve ucuzdur. Anahtarınız kayıtlıysa liste, anahtarınızın kullanabildiği modelleri gösterir."
+  },
+  "aiModelDefault": {
+    "message": "varsayılan"
   },
   "aiAnthropicModelInvalid": {
     "message": "Bu bir Claude model kimliği değil (örneğin claude-opus-5-5)."
@@ -1338,7 +1341,16 @@
     "message": "Sunucu adresi"
   },
   "aiEndpointHelp": {
-    "message": "OpenAI uyumlu API'nin temel adresi; ör. Ollama için http://localhost:11434/v1, LM Studio için http://localhost:1234/v1. Markunify yalnızca bu adrese bağlanmak için izin ister."
+    "message": "OpenAI uyumlu API'nin temel adresi; ör. 9router için http://localhost:20128/v1, Ollama için http://localhost:11434/v1, LM Studio için http://localhost:1234/v1. Markunify yalnızca bu adrese bağlanmak için izin ister."
+  },
+  "aiEndpointPresets": {
+    "message": "Hızlı kurulum:"
+  },
+  "aiEndpointPresetKey": {
+    "message": "{1} adresi kaydedildi. Aşağıya {1} panelinden aldığın API anahtarını yapıştır."
+  },
+  "aiEndpointKeyNeeded": {
+    "message": "{1} API anahtarı ister: {1} panelindeki API Keys bölümünden oluşturup buraya yapıştır."
   },
   "aiEndpointNone": {
     "message": "Kayıtlı adres yok."
@@ -1368,7 +1380,7 @@
     "message": "Model"
   },
   "aiEndpointModelHelp": {
-    "message": "Modelin sunucudaki adı; ör. llama3.2:3b ya da qwen3:8b. Yukarıdaki \"Test\" sunucudaki modelleri listeler."
+    "message": "Modelin sunucudaki adı; ör. llama3.2:3b ya da cc/claude-sonnet-4-5 gibi bir 9router modeli veya kombosu. Yukarıdaki \"Test\" sunucudaki modelleri listeler."
   },
   "aiEndpointModelInvalid": {
     "message": "Model adını sunucunun listelediği gibi girin (harf, rakam ve . : / @ + - _)."
@@ -1383,7 +1395,7 @@
     "message": "Kayıtlı anahtar yok. Yerel sunucular genellikle anahtar istemez."
   },
   "aiEndpointKeyHelp": {
-    "message": "Yalnızca yukarıdaki adrese Bearer belirteci olarak gönderilir. Yalnızca bu tarayıcıda saklanır, Google Drive'a hiç yüklenmez."
+    "message": "Yalnızca yukarıdaki adrese Bearer belirteci olarak gönderilir (9router: panelindeki API Keys bölümünden oluştur). Yalnızca bu tarayıcıda saklanır, Google Drive'a hiç yüklenmez."
   },
   "aiEndpointKeyRejected": {
     "message": "Sunucu anahtarı reddetti. Anahtarı kontrol edin ya da sunucu istemiyorsa kaldırın."
@@ -1784,6 +1796,9 @@
   "digestHeading": {
     "message": "Yeniden keşfet"
   },
+  "digestDesc": {
+    "message": "Kaydettiğiniz ama en az 60 gündür açmadığınız sayfalar burada yeniden karşınıza çıkar: iki tanesi son kaydettiklerinize benzer, kalanı rastgele seçilir. Başlığa tıklayınca sayfa açılır; Kalsın olduğu gibi bırakır, Arşivle onu Arşiv klasörüne taşır, Sil kaldırır. Böylece unuttuğunuz bulgular geri gelir, yer imleriniz de sade kalır."
+  },
   "digestRelated": {
     "message": "Son kaydettiğiniz \"{1}\" gibi"
   },
@@ -1959,7 +1974,7 @@
     "message": "Her sayfayı oku (daha yavaş, daha doğru, daha pahalı)"
   },
   "namingUiLanguage": {
-    "message": "Başlıkları benim dilimde yaz"
+    "message": "Başlıkları yer imi dilinde yaz (Düzenle sayfasında seçilir)"
   },
   "namingStart": {
     "message": "Başlık öner"
@@ -2296,5 +2311,254 @@
   },
   "aiAssistantLastDay": {
     "message": "{1} gün önce"
+  },
+  "organizeNav": {
+    "message": "Düzenle"
+  },
+  "organizeHeading": {
+    "message": "Yer imlerini yapay zekâyla düzenle"
+  },
+  "organizeIntro": {
+    "message": "Yapay zekâ tüm yer imi yapını okur, anlaşılır adlarla düzenli bir klasör ağacı önerir ve her yer imini uygun klasöre yerleştirir. Sen uygulayana kadar hiçbir şey değişmez."
+  },
+  "organizeInfoTitle": {
+    "message": "Nasıl çalışır"
+  },
+  "organizeInfoScan": {
+    "message": "Tarama: klasörlerin ile yer imlerinin başlık ve adresleri seçtiğin yapay zekâya gönderilir; klasör ağacını o tasarlar ve her yer imi için bir klasör seçer."
+  },
+  "organizeInfoReview": {
+    "message": "İnceleme: istediğin klasörün adını değiştir, istemediğin klasör ya da yer imlerinin işaretini kaldır, başlıkları düzelt ya da bir yer imini başka klasöre gönder."
+  },
+  "organizeInfoSafe": {
+    "message": "Uygulama: senkronizasyon bağlıysa önce yedek alınır; her değişiklik sıralama günlüğünden tek tek geri alınabilir."
+  },
+  "bookmarkLanguageLabel": {
+    "message": "Yer imi dili"
+  },
+  "bookmarkLanguageHelp": {
+    "message": "Yeni klasör adları ve yer imi başlıkları bu dilde yazılır; burada da, yapay zekâ yer imlerini sıralarken ya da adlandırırken de. Panel dilinden ({1}) ayrıdır; panel dili yalnızca Markunify’ın kendi ekranlarını değiştirir."
+  },
+  "bookmarkLanguageHelpKeep": {
+    "message": "Adlar şu an hangi dildeyse o dilde kalır. Panel dili ({1}) yalnızca Markunify’ın kendi ekranlarını değiştirir."
+  },
+  "bookmarkLanguageUi": {
+    "message": "Panelle aynı ({1})"
+  },
+  "bookmarkLanguageKeep": {
+    "message": "Her adın dilini koru"
+  },
+  "bookmarkLanguageKeepShort": {
+    "message": "mevcut dilleri"
+  },
+  "bookmarkLanguageSaved": {
+    "message": "Yer imleri artık şu dilde adlandırılacak: {1}."
+  },
+  "organizeScopeLabel": {
+    "message": "Neyi düzenleyelim"
+  },
+  "organizeScopeHelp": {
+    "message": "Tüm kütüphane ya da yalnızca bir klasör ve içindekiler."
+  },
+  "organizeScopeAll": {
+    "message": "Tüm kütüphane"
+  },
+  "organizeRetitleLabel": {
+    "message": "Daha iyi başlıklar da öner"
+  },
+  "organizeRetitleHelp": {
+    "message": "Uzun ya da karışık yer imi başlıkları, yer imi dilinde kısa ve anlaşılır bir başlık alır."
+  },
+  "organizeStart": {
+    "message": "Tara ve öner"
+  },
+  "organizeSetupAi": {
+    "message": "Yapay zekâyı kur"
+  },
+  "organizeEstimateSize": {
+    "message": "{2} klasörde {1} yer imi; adlar: {3}."
+  },
+  "organizeReviewHelp": {
+    "message": "Uygulanacakları işaretle. Bir klasörün adına tıklayıp değiştirebilirsin. Klasörü açınca yer imlerini görür, başlıklarını düzeltir ya da başka klasöre gönderirsin."
+  },
+  "organizeAll": {
+    "message": "Tümünü seç"
+  },
+  "organizeRemoveEmpty": {
+    "message": "Boş kalan klasörleri kaldır"
+  },
+  "organizeAriaItem": {
+    "message": "{1} için değişikliği uygula"
+  },
+  "organizeAriaReuse": {
+    "message": "{1} klasörünü yeniden adlandır ya da taşı"
+  },
+  "organizeAriaCreate": {
+    "message": "{1} klasörünü oluştur"
+  },
+  "organizeFrom": {
+    "message": "şu an: {1}"
+  },
+  "organizeFolderOffShort": {
+    "message": "klasörünün işareti kaldırıldı"
+  },
+  "organizeMoveLabel": {
+    "message": "{1} için klasör"
+  },
+  "organizeStay": {
+    "message": "Yerinde kalsın"
+  },
+  "organizeStayGroup": {
+    "message": "Yerinde kalanlar"
+  },
+  "organizeNameLabel": {
+    "message": "{1} klasörünün adı"
+  },
+  "organizeRenamed": {
+    "message": "eski adı “{1}”"
+  },
+  "organizeExisting": {
+    "message": "mevcut"
+  },
+  "organizeNew": {
+    "message": "yeni"
+  },
+  "organizeApplied": {
+    "message": "{1} klasör oluşturuldu, {2} klasörün adı değişti, {3} yer imi taşındı, {4} başlık yenilendi, {5} boş klasör kaldırıldı."
+  },
+  "organizeAppliedFailed_one": {
+    "message": "1 değişiklik yapılamadı."
+  },
+  "organizeAppliedFailed_other": {
+    "message": "{1} değişiklik yapılamadı."
+  },
+  "organizeUndoHint": {
+    "message": "Her değişiklik sıralama günlüğünden geri alınabilir."
+  },
+  "organizeNothing": {
+    "message": "Yer imlerin zaten düzenli görünüyor: yapay zekâ bir değişiklik önermedi."
+  },
+  "organizeMeta": {
+    "message": "{1} yer imi tarandı · adlar: {2}"
+  },
+  "organizeConfirmStart": {
+    "message": "Yer imleri taransın ve yapay zekâdan yeni bir yapı istensin mi?\n\n{1}"
+  },
+  "organizeConfirmApply": {
+    "message": "İşaretli klasörler ve {1} yer imi değişikliği uygulansın mı? Önce yedek alınır; her değişiklik geri alınabilir."
+  },
+  "organizeConfirmApplyNoBackup": {
+    "message": "İşaretli klasörler ve {1} yer imi değişikliği uygulansın mı? Senkronizasyon bağlı olmadığı için yedek alınamıyor; yine de her değişiklik sıralama günlüğünden geri alınabilir."
+  },
+  "organizeSumNew_one": {
+    "message": "1 yeni klasör"
+  },
+  "organizeSumNew_other": {
+    "message": "{1} yeni klasör"
+  },
+  "organizeSumRenamed_one": {
+    "message": "1 ad değişikliği"
+  },
+  "organizeSumRenamed_other": {
+    "message": "{1} ad değişikliği"
+  },
+  "organizeSumMoves_one": {
+    "message": "1 taşıma"
+  },
+  "organizeSumMoves_other": {
+    "message": "{1} taşıma"
+  },
+  "organizeSumTitles_one": {
+    "message": "1 yeni başlık"
+  },
+  "organizeSumTitles_other": {
+    "message": "{1} yeni başlık"
+  },
+  "organizeSelected_one": {
+    "message": "1 yer imi seçili"
+  },
+  "organizeSelected_other": {
+    "message": "{1} yer imi seçili"
+  },
+  "organizeApply_one": {
+    "message": "Uygula (1)"
+  },
+  "organizeApply_other": {
+    "message": "Uygula ({1})"
+  },
+  "organizeWaitingPlan": {
+    "message": "Yapay zekâ klasör ağacını tasarlıyor…"
+  },
+  "organizeWaitingFiling": {
+    "message": "Yapay zekâ yer imlerini klasörlere yerleştiriyor…"
+  },
+  "organizePlanningTitle": {
+    "message": "Düzenleniyor: {1}"
+  },
+  "organizeReadyTitle": {
+    "message": "Önerilen yapı: {1}"
+  },
+  "organizeDoneTitle": {
+    "message": "Düzenlendi: {1}"
+  },
+  "organizeNoBuiltin": {
+    "message": "Cihazdaki model bir klasör ağacı planlamak için fazla küçük. Yapay zekâ bölümünden başka bir sağlayıcı seç."
+  },
+  "organizeEmpty": {
+    "message": "Burada düzenlenecek yer imi yok."
+  },
+  "organizeNoPlan": {
+    "message": "Yapay zekâ kullanılabilir bir klasör planı döndürmedi. Yeniden dene ya da başka bir model seç."
+  },
+  "organizeInvalidName": {
+    "message": "Bir klasör adı yaz (en fazla 60 karakter)."
+  },
+  "organizeNameTaken": {
+    "message": "Orada zaten “{1}” adlı bir klasör var."
+  },
+  "organizeFolderMissing": {
+    "message": "Plandaki bir klasör artık yok. Yeniden tara."
+  },
+  "organizeFolderOff": {
+    "message": "Yeni “{1}” klasörünün işareti kaldırıldı; içine bir şey konamaz."
+  },
+  "organizeBookmarkGone": {
+    "message": "Bu yer imi taramadan sonra taşındı ya da silindi."
+  },
+  "tidyLogCreate": {
+    "message": "“{1}” klasörü oluşturuldu"
+  },
+  "organizeNowHeading": {
+    "message": "Şu anki yapı"
+  },
+  "organizeNextHeading": {
+    "message": "Önerilen yapı"
+  },
+  "organizeNowRenamed": {
+    "message": "→ {1}"
+  },
+  "organizeNowMoved": {
+    "message": "taşınıyor"
+  },
+  "organizeNowEmptied": {
+    "message": "boşalıyor"
+  },
+  "organizeNowOut_one": {
+    "message": "1 yer imi başka klasöre gidiyor"
+  },
+  "organizeNowOut_other": {
+    "message": "{1} yer imi başka klasöre gidiyor"
+  },
+  "organizeNowIn_one": {
+    "message": "1 yer imi bu klasöre geliyor"
+  },
+  "organizeNowIn_other": {
+    "message": "{1} yer imi bu klasöre geliyor"
+  },
+  "organizeNextEmpty": {
+    "message": "Henüz bir öneri yok."
+  },
+  "organizeFallbackNote": {
+    "message": "Yapay zekâ yeni bir klasör ağacı oluşturamadı; bu yüzden mevcut klasörlerin kullanıldı: yer imleri bu klasörlere yerleştirildi ve başlıkları düzeltildi. Yeni bir yapı için yeniden dene ya da başka bir model seç."
   }
 }

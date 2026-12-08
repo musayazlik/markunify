@@ -29,6 +29,8 @@ export interface SorterDeps {
   exclude?: string[];
   /** UI language, for the model's short reason. */
   language: string;
+  /** Bookmark language, for a new folder's name; undefined = that of the existing folders. */
+  nameLanguage?: string;
   /** Tags the user already uses (most used first), offered to the model. */
   existingTags?: readonly string[];
 }
@@ -110,6 +112,7 @@ export async function sortOne(deps: SorterDeps, run: SortRun, bookmarkId: string
         folders,
         allowNewFolders: run.allowNewFolders,
         language: deps.language,
+        ...(deps.nameLanguage ? { nameLanguage: deps.nameLanguage } : {}),
         ...(deps.existingTags?.length ? { existingTags: deps.existingTags } : {}),
         research: !!run.research,
       }),

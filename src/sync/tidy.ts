@@ -129,6 +129,14 @@ export async function undoTidy(api: BookmarksApi, entry: SortLogEntry): Promise<
   const change: TidyChange | undefined = entry.tidy;
   if (!change) throw new UndoError('no-source');
   const tree = await api.getTree();
+  if (change.action === 'create') {
+    // A folder made by "Organize bookmarks": removed only while nothing is in it (undo its moves first).
+    const hit = findTreeNode(tree, entry.bookmarkId);
+    if (!hit) throw new UndoError('gone');
+    if (hit.node.children?.length) throw new UndoError('moved');
+    await api.remove(entry.bookmarkId);
+    return;
+  }
   if (change.action === 'retitle' || change.action === 'rename') {
     const hit = findTreeNode(tree, entry.bookmarkId);
     if (!hit) throw new UndoError('gone');

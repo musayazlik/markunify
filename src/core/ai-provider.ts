@@ -41,12 +41,42 @@ export const ANTHROPIC_ENDPOINT: Endpoint = {
 
 /** Claude Opus 5.5: strong at research and judgement; any Claude model ID can be chosen in Settings. */
 export const DEFAULT_ANTHROPIC_MODEL = 'claude-opus-5-5';
+/** The Claude models Settings offers before "Test" has asked Anthropic which ones the key can use. */
+export const CLAUDE_MODELS: readonly { id: string; name: string }[] = [
+  { id: 'claude-opus-5-5', name: 'Claude Opus 5.5' },
+  { id: 'claude-fable-5-2', name: 'Claude Fable 5.2' },
+  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5' },
+  { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5' },
+];
 /** A Claude model ID as the Anthropic API names it, e.g. "claude-opus-5-5". */
 export const ANTHROPIC_MODEL = /^claude-[a-z0-9][\w.-]{0,79}$/;
 /** Anthropic API keys start with "sk-ant-". */
 export const ANTHROPIC_KEY = /^sk-ant-[\w-]{20,300}$/;
 
 export const MAX_ENDPOINT_LENGTH = 300;
+
+/** Local OpenAI-compatible servers Settings fills in with one click (default ports). */
+export interface EndpointPreset {
+  id: string;
+  /** Product name, shown as is in every language. */
+  name: string;
+  base: string;
+  /** The server asks for an API key (9router: one made in its dashboard). */
+  needsKey: boolean;
+}
+
+export const ENDPOINT_PRESETS: readonly EndpointPreset[] = [
+  // 9router: one local endpoint in front of many providers and subscriptions.
+  { id: '9router', name: '9router', base: 'http://localhost:20128/v1', needsKey: true },
+  { id: 'ollama', name: 'Ollama', base: 'http://localhost:11434/v1', needsKey: false },
+  { id: 'lmstudio', name: 'LM Studio', base: 'http://localhost:1234/v1', needsKey: false },
+];
+
+/** The preset a saved base address belongs to, if any. */
+export function endpointPreset(base: string): EndpointPreset | undefined {
+  const e = parseEndpoint(base);
+  return e ? ENDPOINT_PRESETS.find((p) => p.base === e.base) : undefined;
+}
 
 /**
  * Reads the base URL typed in Settings. Only http(s), no credentials, query or

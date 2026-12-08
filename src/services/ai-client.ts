@@ -14,6 +14,7 @@ import {
 import { anthropicComplete } from '../platform/anthropic';
 import { builtinComplete } from '../platform/builtin-ai';
 import { chatCompletion } from '../platform/openrouter';
+import { namingLanguage } from '../core/bookmark-language';
 import { t, uiLanguage as currentUiLanguage } from '../shared/i18n';
 import { aiModelsItem, anthropicKeyItem, endpointKeyItem, openRouterKeyItem, type Settings } from '../shared/state';
 import type { ModelReply } from '../sync/sorter';
@@ -34,11 +35,14 @@ export interface AiRunner {
   maxFolders?: number;
   /** Language of the texts the model writes for the user. */
   language: string;
+  /** Language of folder names and bookmark titles (the bookmark language setting); undefined = each keeps its own. */
+  nameLanguage?: string;
   /** Requests at the same time during bulk sorting. */
   parallel: number;
   /** Host permission the requests need; undefined for the on-device model. */
   origin?: string;
-  complete(messages: ChatMessage[], opts: { research: boolean; schema?: Record<string, unknown> }): Promise<ModelReply>;
+  /** `maxTokens`: room for a long answer (a whole folder plan); the default suits one bookmark. */
+  complete(messages: ChatMessage[], opts: { research: boolean; schema?: Record<string, unknown>; maxTokens?: number }): Promise<ModelReply>;
 }
 
 /** The endpoint of the `custom` provider, or undefined when none is saved. */
@@ -74,6 +78,7 @@ export async function assertPermission(runner: AiRunner, s: Settings): Promise<v
 export async function aiRunner(s: Settings, pin?: { provider?: AiProvider; model?: string }): Promise<AiRunner> {
   const provider = pin?.provider ?? s.aiProvider;
   const uiLanguage = currentUiLanguage();
+  const nameLanguage = namingLanguage(s.bookmarkLanguage, uiLanguage);
 
   if (provider === 'builtin') {
     const language = builtinLanguage(uiLanguage);
@@ -101,6 +106,7 @@ export async function aiRunner(s: Settings, pin?: { provider?: AiProvider; model
       // No per-request cost from this API, so the monthly cap does not apply.
       budgeted: false,
       language: uiLanguage,
+      ...(nameLanguage ? { nameLanguage } : {}),
       parallel: parallelFor(provider),
       origin: ANTHROPIC_ENDPOINT.origin,
       complete: (messages, { research }) => anthropicComplete({ apiKey, model, messages, research }),
@@ -119,9 +125,10 @@ export async function aiRunner(s: Settings, pin?: { provider?: AiProvider; model
       canResearch: false,
       budgeted: false,
       language: uiLanguage,
+      ...(nameLanguage ? { nameLanguage } : {}),
       parallel: parallelFor(provider),
       origin: endpoint.origin,
-      complete: (messages, { schema }) => chatCompletion({ endpoint, apiKey, model, messages, schema }),
+      complete: (messages, { schema, maxTokens }) => chatCompletion({ endpoint, apiKey, model, messages, schema, ...(maxTokens ? { maxTokens } : {}) }),
     };
   }
 
@@ -137,8 +144,9 @@ export async function aiRunner(s: Settings, pin?: { provider?: AiProvider; model
     canResearch: known?.tools ?? true,
     budgeted: true,
     language: uiLanguage,
+    ...(nameLanguage ? { nameLanguage } : {}),
     parallel: parallelFor('openrouter'),
     origin: OPENROUTER_ENDPOINT.origin,
-    complete: (messages, { research }) => chatCompletion({ apiKey, model, messages, research }),
+    complete: (messages, { research, maxTokens }) => chatCompletion({ apiKey, model, messages, research, ...(maxTokens ? { maxTokens } : {}) }),
   };
 }

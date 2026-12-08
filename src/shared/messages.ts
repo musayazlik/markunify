@@ -9,9 +9,10 @@ import type { BulkLinkResult, LinkAction } from '../services/links-service';
 import type { BrowserInfo } from '../services/import-service';
 import type { BulkApplyResult } from '../services/bulk-service';
 import type { SortNowResult } from '../services/sorter-service';
-import type { BulkJob, EncryptionStatus, TidyJob } from './state';
+import type { BulkJob, EncryptionStatus, OrganizeJob, TidyJob } from './state';
 import type { TidyApplyResult, TidyEstimate } from '../services/tidy-service';
 import type { NamingEstimate, NamingOptions } from '../services/naming-service';
+import type { OrganizeApplyResult, OrganizeEstimate, OrganizeOptions } from '../services/organize-service';
 import type { AssistantCheck, AssistantStatusResult } from '../services/assistant-service';
 import type { ShareView } from '../services/share-service';
 import type { DigestAction, DigestEntry } from '../services/digest-service';
@@ -80,6 +81,13 @@ export type Request =
   | { type: 'aiNamingDiscard' }
   | { type: 'aiAssistantCheck' }
   | { type: 'aiAssistantStatus' }
+  | { type: 'aiOrganizeEstimate'; options: OrganizeOptions }
+  | { type: 'aiOrganizeStart'; options: OrganizeOptions }
+  | { type: 'aiOrganizeCancel' }
+  | { type: 'aiOrganizeEditFolder'; ref: string; name: string }
+  | { type: 'aiOrganizeEditItem'; id: string; folderRef?: string | null; title?: string }
+  | { type: 'aiOrganizeApply'; itemIds: string[]; folderRefs: string[]; removeEmpty: boolean }
+  | { type: 'aiOrganizeDiscard' }
   | { type: 'aiTidyEstimate'; scopeId: string }
   | { type: 'aiTidyStart'; scopeId: string }
   | { type: 'aiTidyCancel' }
@@ -162,6 +170,13 @@ export interface ResponseData {
   aiNamingDiscard: void;
   aiAssistantCheck: AssistantCheck;
   aiAssistantStatus: AssistantStatusResult;
+  aiOrganizeEstimate: OrganizeEstimate;
+  aiOrganizeStart: OrganizeJob;
+  aiOrganizeCancel: void;
+  aiOrganizeEditFolder: string;
+  aiOrganizeEditItem: void;
+  aiOrganizeApply: OrganizeApplyResult;
+  aiOrganizeDiscard: void;
   aiTidyEstimate: TidyEstimate;
   aiTidyStart: TidyJob;
   aiTidyCancel: void;
