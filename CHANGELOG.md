@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.0.0](https://github.com/musayazlik/markunify/compare/v1.2.0...v2.0.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* Markunify does not read data written by Marksync. It creates a new "Markunify" folder in Drive or WebDAV; connect every browser again, and sign in to markunify-mcp again.
+
+### Features
+
+* **ai:** Claude straight from Anthropic with your own API key ([18d53d5](https://github.com/musayazlik/markunify/commit/18d53d567b5a1645585d4dbcaadc6ec4826b3096)), closes [#61](https://github.com/musayazlik/markunify/issues/61)
+* **ai:** connect Claude with your subscription through MCP, with a status row in Settings ([#64](https://github.com/musayazlik/markunify/issues/64)) ([483db60](https://github.com/musayazlik/markunify/commit/483db608c03c29dcdb1a6d190ad05813d782bda3))
+* **ai:** organize the whole library with AI, in a bookmark language of its own ([1614bfb](https://github.com/musayazlik/markunify/commit/1614bfb5d6af931b65f91c873741ac88304f836c))
+* **ai:** sturdier organize plans and one-click provider presets ([386c5c3](https://github.com/musayazlik/markunify/commit/386c5c3f24ae8d65860ce57e1c64648ff492710e))
+* **mcp:** note which assistant app uses Marksync, for Settings ([933d360](https://github.com/musayazlik/markunify/commit/933d360edd84ff495c0e08c0a367c33a8df88e24))
+* **mcp:** sort and name bookmarks with your Claude or ChatGPT plan ([5a4433b](https://github.com/musayazlik/markunify/commit/5a4433bb875e83be46c8934c52a495902cf17748)), closes [#58](https://github.com/musayazlik/markunify/issues/58)
+* rename Marksync to Markunify ([#67](https://github.com/musayazlik/markunify/issues/67)) ([ef267d9](https://github.com/musayazlik/markunify/commit/ef267d98fa432234e082d77be004113ee2b31c54))
+* sturdier AI organize, settings branding and popup polish ([4933b7d](https://github.com/musayazlik/markunify/commit/4933b7d5395122e98e6d06f22642bd84f01e41a3))
+* **ui:** author byline, solid red disconnect, one field look, wider popup ([dcd8207](https://github.com/musayazlik/markunify/commit/dcd820743646c004a7f32507254834fbfe74fd27))
+
+
+### Bug Fixes
+
+* **ci:** publish the packed tarball via ./package/*.tgz so npm treats it as a file ([60c930c](https://github.com/musayazlik/markunify/commit/60c930ce21792a46b3e21685f388e8106217d7c6))
+* **ci:** publish the packed tarball via ./package/*.tgz so npm treats it as a file ([cf4ef00](https://github.com/musayazlik/markunify/commit/cf4ef002a0bcc573dca7af02692887a0ea2cb25e))
+* **mcp:** open the Google sign-in page with its whole address on Windows ([2fe38c5](https://github.com/musayazlik/markunify/commit/2fe38c50133b84619c9a435e683f145d95873d2a))
+* **ui:** match the logo's white M and give each Settings section its own page ([f15c47d](https://github.com/musayazlik/markunify/commit/f15c47d09c41891dbcd4af1e20d716fe35ee1a27))
+* **ui:** show the new Markunify logo in Settings and the popup ([20b7b26](https://github.com/musayazlik/markunify/commit/20b7b269ed66b96ec3ed9e080fcd9a1b2f0a5721))
+
 ## [1.2.0](https://github.com/musayazlik/markunify/compare/v1.1.0...v1.2.0) (2026-12-01)
 
 

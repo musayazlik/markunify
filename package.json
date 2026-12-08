@@ -1,7 +1,7 @@
 {
   "name": "markunify",
   "description": "Open-source bookmark sync for Chrome, Brave, Edge and Firefox, with Google Drive backups.",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "license": "MIT",
