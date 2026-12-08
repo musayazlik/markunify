@@ -389,7 +389,7 @@
     "message": "The background script did not answer."
   },
   "aiHeading": {
-    "message": "AI sorting (OpenRouter)"
+    "message": "AI sorting"
   },
   "aiOpenLog": {
     "message": "Open sorting log"
@@ -434,7 +434,10 @@
     "message": "Claude model"
   },
   "aiAnthropicModelHelp": {
-    "message": "Default: {1}, the most thorough. claude-sonnet-5-5 and claude-haiku-5-5 are faster and cheaper. \"Test\" above lists the models your key can use."
+    "message": "Default: {1}, the most thorough. Sonnet and Haiku are faster and cheaper. Once your key is saved, the list shows the models your key can use."
+  },
+  "aiModelDefault": {
+    "message": "default"
   },
   "aiAnthropicModelInvalid": {
     "message": "Not a Claude model ID (for example claude-opus-5-5)."
@@ -1343,7 +1346,16 @@
     "message": "Server address"
   },
   "aiEndpointHelp": {
-    "message": "The base address of the OpenAI-compatible API, e.g. http://localhost:11434/v1 for Ollama or http://localhost:1234/v1 for LM Studio. Markunify asks for permission to contact this address only."
+    "message": "The base address of the OpenAI-compatible API, e.g. http://localhost:20128/v1 for 9router, http://localhost:11434/v1 for Ollama or http://localhost:1234/v1 for LM Studio. Markunify asks for permission to contact this address only."
+  },
+  "aiEndpointPresets": {
+    "message": "Quick setup:"
+  },
+  "aiEndpointPresetKey": {
+    "message": "{1} address saved. Paste an API key from the {1} dashboard below."
+  },
+  "aiEndpointKeyNeeded": {
+    "message": "{1} needs an API key: create one under API Keys in the {1} dashboard and paste it here."
   },
   "aiEndpointNone": {
     "message": "No address saved."
@@ -1373,7 +1385,7 @@
     "message": "Model"
   },
   "aiEndpointModelHelp": {
-    "message": "The model name as the server knows it, e.g. llama3.2:3b or qwen3:8b. \"Test\" above lists the models the server offers."
+    "message": "The model name as the server knows it, e.g. llama3.2:3b, or a 9router model or combo such as cc/claude-sonnet-4-5. \"Test\" above lists the models the server offers."
   },
   "aiEndpointModelInvalid": {
     "message": "Enter the model name as the server lists it (letters, digits and . : / @ + - _)."
@@ -1388,7 +1400,7 @@
     "message": "No key saved. Local servers usually need none."
   },
   "aiEndpointKeyHelp": {
-    "message": "Sent as a Bearer token to the address above only. Stored in this browser only, never uploaded to Google Drive."
+    "message": "Sent as a Bearer token to the address above only (9router: create one under API Keys in its dashboard). Stored in this browser only, never uploaded to Google Drive."
   },
   "aiEndpointKeyRejected": {
     "message": "The server rejected the key. Check the key, or remove it if the server needs none."
@@ -1788,6 +1800,9 @@
   },
   "digestHeading": {
     "message": "Rediscover"
+  },
+  "digestDesc": {
+    "message": "Pages you saved but haven't opened for at least 60 days resurface here: two of them resemble your recent saves, the rest are picked at random. Click a title to open the page; Keep leaves it as is, Archive moves it to your Archive folder, Delete removes it. That way forgotten finds come back and your bookmarks stay lean."
   },
   "digestRelated": {
     "message": "Like \"{1}\", which you saved lately"
@@ -2517,5 +2532,38 @@
   },
   "tidyLogCreate": {
     "message": "Folder “{1}” created"
+  },
+  "organizeNowHeading": {
+    "message": "Now"
+  },
+  "organizeNextHeading": {
+    "message": "Proposed"
+  },
+  "organizeNowRenamed": {
+    "message": "→ {1}"
+  },
+  "organizeNowMoved": {
+    "message": "moves"
+  },
+  "organizeNowEmptied": {
+    "message": "empties"
+  },
+  "organizeNowOut_one": {
+    "message": "1 bookmark goes elsewhere"
+  },
+  "organizeNowOut_other": {
+    "message": "{1} bookmarks go elsewhere"
+  },
+  "organizeNowIn_one": {
+    "message": "1 bookmark comes in"
+  },
+  "organizeNowIn_other": {
+    "message": "{1} bookmarks come in"
+  },
+  "organizeNextEmpty": {
+    "message": "No proposal yet."
+  },
+  "organizeFallbackNote": {
+    "message": "The AI could not design a new folder tree, so your current folders are used: bookmarks are filed into them and given clearer titles. Try again or pick another model for a new structure."
   }
 }

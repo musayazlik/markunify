@@ -41,7 +41,8 @@ export interface AiRunner {
   parallel: number;
   /** Host permission the requests need; undefined for the on-device model. */
   origin?: string;
-  complete(messages: ChatMessage[], opts: { research: boolean; schema?: Record<string, unknown> }): Promise<ModelReply>;
+  /** `maxTokens`: room for a long answer (a whole folder plan); the default suits one bookmark. */
+  complete(messages: ChatMessage[], opts: { research: boolean; schema?: Record<string, unknown>; maxTokens?: number }): Promise<ModelReply>;
 }
 
 /** The endpoint of the `custom` provider, or undefined when none is saved. */
@@ -127,7 +128,7 @@ export async function aiRunner(s: Settings, pin?: { provider?: AiProvider; model
       ...(nameLanguage ? { nameLanguage } : {}),
       parallel: parallelFor(provider),
       origin: endpoint.origin,
-      complete: (messages, { schema }) => chatCompletion({ endpoint, apiKey, model, messages, schema }),
+      complete: (messages, { schema, maxTokens }) => chatCompletion({ endpoint, apiKey, model, messages, schema, ...(maxTokens ? { maxTokens } : {}) }),
     };
   }
 
@@ -146,6 +147,6 @@ export async function aiRunner(s: Settings, pin?: { provider?: AiProvider; model
     ...(nameLanguage ? { nameLanguage } : {}),
     parallel: parallelFor('openrouter'),
     origin: OPENROUTER_ENDPOINT.origin,
-    complete: (messages, { research }) => chatCompletion({ apiKey, model, messages, research }),
+    complete: (messages, { research, maxTokens }) => chatCompletion({ apiKey, model, messages, research, ...(maxTokens ? { maxTokens } : {}) }),
   };
 }

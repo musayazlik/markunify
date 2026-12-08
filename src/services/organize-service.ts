@@ -4,6 +4,7 @@ import {
   assignSchema,
   buildAssignPrompt,
   buildPlanPrompt,
+  fallbackPlan,
   organizeBookmarks,
   ORGANIZE_BATCH,
   ORGANIZE_SAMPLES,
@@ -46,6 +47,12 @@ import { exclusive, localBookmarks, runSync } from './sync-service';
 
 const FATAL = new Set(['auth', 'credits', 'permission', 'unavailable']);
 const PLAN_ANSWER_TOKENS = 3000;
+/** Room for the answers: a whole tree, or a batch of filings and titles. Cut-off answers are what broke large plans. */
+const PLAN_MAX_TOKENS = 12000;
+const ASSIGN_MAX_TOKENS = 8000;
+/** The plan is asked again (in a smaller form) when an answer cannot be used. */
+const PLAN_ATTEMPTS = 3;
+const ASSIGN_ATTEMPTS = 2;
 const ANSWER_TOKENS_PER_ITEM = 30;
 const ANSWER_TOKENS_PER_TITLE = 25;
 
@@ -111,10 +118,11 @@ async function scan(scopeId: string): Promise<Scan> {
   return { tree, folders, roots, bookmarks, fixed, scopePath: scopeId ? (folderPath(tree, scopeId) ?? '') : '' };
 }
 
-function planMessages(sc: Scan, runner: AiRunner): ChatMessage[] {
+function planMessages(sc: Scan, runner: AiRunner, compact = false): ChatMessage[] {
   return buildPlanPrompt({
     folders: sc.folders,
-    samples: spread(sc.bookmarks, ORGANIZE_SAMPLES).map((b) => organizeBookmarks([{ ...b }])[0]!),
+    samples: spread(sc.bookmarks, compact ? Math.round(ORGANIZE_SAMPLES / 2) : ORGANIZE_SAMPLES).map((b) => organizeBookmarks([{ ...b }])[0]!),
+    ...(compact ? { compact } : {}),
     total: sc.bookmarks.length,
     language: runner.language,
     ...(runner.nameLanguage ? { nameLanguage: runner.nameLanguage } : {}),
@@ -187,6 +195,15 @@ export async function startOrganize(opts: OrganizeOptions): Promise<OrganizeJob>
     step: 0,
     steps: 1 + Math.ceil(items.length / ORGANIZE_BATCH),
     roots: sc.roots,
+    current: sc.folders.map((f) => ({
+      ref: f.ref,
+      localId: f.localId,
+      title: f.title,
+      path: f.path,
+      ...(f.parentLocalId ? { parentLocalId: f.parentLocalId } : {}),
+      bookmarks: f.bookmarks,
+      fixed: f.fixed,
+    })),
     folders: [],
     items: [],
     scanned: items.length,
@@ -208,14 +225,14 @@ async function plan(jobId: string, runner: AiRunner, sc: Scan, items: OrganizeBo
       if (j.id === jobId && j.state === 'planning') Object.assign(j, { state: 'ready', ...fields });
     });
   /** One request; the reply text, or undefined when it failed (`fatal`: the run stops). */
-  const ask = async (messages: ChatMessage[], schema: Record<string, unknown>): Promise<{ text?: string; fatal?: boolean }> => {
+  const ask = async (messages: ChatMessage[], schema: Record<string, unknown>, maxTokens: number): Promise<{ text?: string; fatal?: boolean }> => {
     if (!(await still())) return { fatal: true };
     if (runner.budgeted && (await overBudget({ budget: opts.budget }))) {
       await stop({ stopped: 'budget', stopMessage: t('aiErrBudget') });
       return { fatal: true };
     }
     try {
-      const reply = await runner.complete(messages, { research: false, schema });
+      const reply = await runner.complete(messages, { research: false, schema, maxTokens });
       if (runner.budgeted) await recordSpend(reply.cost);
       await updateJob((j) => {
         if (j.id === jobId) j.cost = Math.round((j.cost + (reply.cost ?? 0)) * 1e8) / 1e8;
@@ -234,25 +251,34 @@ async function plan(jobId: string, runner: AiRunner, sc: Scan, items: OrganizeBo
   };
 
   try {
-    // 1. The target structure.
-    const planned = await ask(planMessages(sc, runner), planSchema(sc.folders));
-    if (planned.fatal) return;
+    // 1. The target structure: asked again, smaller, when an answer cannot be used.
     let folders: OrganizeFolder[] = [];
-    try {
-      folders = planned.text ? parsePlanReply(planned.text, sc.folders) : [];
-    } catch {
-      // Counted below: without a structure there is nothing to file into.
+    for (let attempt = 0; attempt < PLAN_ATTEMPTS && !folders.length; attempt++) {
+      const planned = await ask(planMessages(sc, runner, attempt > 0), planSchema(sc.folders), PLAN_MAX_TOKENS);
+      if (planned.fatal) return;
+      if (!planned.text) continue;
+      try {
+        folders = parsePlanReply(planned.text, sc.folders);
+      } catch {
+        folders = [];
+      }
+      if (!folders.length) {
+        await updateJob((j) => {
+          if (j.id === jobId) j.failures = (j.failures ?? 0) + 1;
+        });
+      }
     }
+    // Still nothing: the folders as they are, so the bookmarks are filed and named all the same.
+    const fallback = !folders.length;
+    if (fallback) folders = fallbackPlan(sc.folders);
     if (!folders.length) {
-      await updateJob((j) => {
-        if (j.id === jobId) j.failures = (j.failures ?? 0) + (planned.text ? 1 : 0);
-      });
       await stop({ stopped: 'error', stopMessage: t('organizeNoPlan') });
       return;
     }
     await updateJob((j) => {
       if (j.id !== jobId) return;
       j.folders = folders;
+      if (fallback) j.fallback = true;
       j.step++;
     });
 
@@ -268,15 +294,17 @@ async function plan(jobId: string, runner: AiRunner, sc: Scan, items: OrganizeBo
       while (!halted && next < batches.length) {
         const part = batches[next++]!;
         const messages = buildAssignPrompt({ items: part, folders: targets, retitle: opts.retitle, ...(runner.nameLanguage ? { nameLanguage: runner.nameLanguage } : {}) });
-        const reply = await ask(messages, assignSchema(part, targets, opts.retitle));
-        if (reply.fatal) {
-          halted = true;
-          return;
-        }
         let found: OrganizeItem[] = [];
-        let failed = !reply.text;
-        if (reply.text) {
+        let failed = true;
+        for (let attempt = 0; attempt < ASSIGN_ATTEMPTS && failed; attempt++) {
+          const reply = await ask(messages, assignSchema(part, targets, opts.retitle), ASSIGN_MAX_TOKENS);
+          if (reply.fatal) {
+            halted = true;
+            return;
+          }
+          if (!reply.text) continue;
           try {
+            failed = false;
             found = parseAssignReply(reply.text, part, byPlan.keys(), opts.retitle).flatMap(({ item, folderRef, title }) => {
               const b = byId.get(item.id);
               if (!b) return [];

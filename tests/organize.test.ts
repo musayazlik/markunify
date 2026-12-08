@@ -5,6 +5,7 @@ import { isBookmarkLanguage, languageLabel, nameLanguageRule, namingLanguage } f
 import {
   buildAssignPrompt,
   buildPlanPrompt,
+  fallbackPlan,
   organizeBookmarks,
   parseAssignReply,
   parsePlanReply,
@@ -17,6 +18,7 @@ import { FakeBookmarks } from './fakes';
 const b = new FakeBookmarks('chromium');
 let answer: (messages: ChatMessage[]) => string = () => '{}';
 const asked: ChatMessage[][] = [];
+const limits: (number | undefined)[] = [];
 
 vi.mock('../src/services/sync-service', async (load) => ({
   ...(await load<typeof import('../src/services/sync-service')>()),
@@ -35,8 +37,9 @@ vi.mock('../src/services/ai-client', () => ({
     language: 'en',
     nameLanguage: 'tr',
     parallel: 1,
-    complete: async (messages: ChatMessage[]) => {
+    complete: async (messages: ChatMessage[], opts: { maxTokens?: number }) => {
       asked.push(messages);
+      limits.push(opts.maxTokens);
       return { text: answer(messages) };
     },
   }),
@@ -85,13 +88,14 @@ describe('organize plan', () => {
           { id: 'n2', name: 'Web', parent: 'n1' },
           { id: 'n1', name: 'Geliştirme', parent: 'f1', reason: 'Kod' },
           { id: 'n3', name: 'Yemek', parent: 'f1', reuse: 'f4' },
-          // A cycle, an unknown parent, a reused root and a duplicate name are dropped.
+          // A cycle and an unknown parent hang from the root with most bookmarks;
+          // a reused root is created afresh; a duplicate name merges; any id is fine.
           { id: 'n4', name: 'Loop A', parent: 'n5' },
           { id: 'n5', name: 'Loop B', parent: 'n4' },
           { id: 'n6', name: 'Lost', parent: 'n99' },
           { id: 'n7', name: 'Root', parent: 'f2', reuse: 'f1' },
           { id: 'n8', name: 'web', parent: 'n1' },
-          { id: 'x1', name: 'Bad id', parent: 'f1' },
+          { id: 'x1', name: 'Other id', parent: 'f1' },
         ],
       }),
       folders,
@@ -100,9 +104,58 @@ describe('organize plan', () => {
       ['n1', 'Geliştirme', 'f1', undefined],
       ['n2', 'Web', 'n1', undefined],
       ['n3', 'Yemek', 'f1', 'food'],
+      ['n6', 'Lost', 'f1', undefined],
       ['n7', 'Root', 'f2', undefined],
+      ['n9', 'Other id', 'f1', undefined],
+      ['n4', 'Loop A', 'f1', undefined],
+      ['n5', 'Loop B', 'n4', undefined],
     ]);
     expect(planPaths(plan, folders).get('n2')).toBe('Bookmarks bar / Geliştirme / Web');
+  });
+
+  it('reads nested trees, parents by name, and replies cut off at the token limit', () => {
+    // A nested tree, the root listed as its top, ids left out.
+    const nested = parsePlanReply(
+      '```json\n' +
+        JSON.stringify({
+          tree: [{ name: 'Bookmarks bar', children: [{ name: 'Geliştirme', reuse: 'Bookmarks bar / Misc', children: [{ name: 'Web' }] }, { name: 'Yemek', reuse: 'Food' }] }],
+        }) +
+        '\n```',
+      folders,
+    );
+    expect(nested.map((f) => [f.name, f.parentRef, f.reuse?.localId])).toEqual([
+      ['Geliştirme', 'f1', 'misc'],
+      ['Web', nested[0]!.ref, undefined],
+      ['Yemek', 'f1', 'food'],
+    ]);
+    // Parents given by name or path.
+    const named = parsePlanReply(
+      JSON.stringify({ folders: [{ id: 'a', name: 'Dev', parent: 'Other bookmarks' }, { id: 'b', name: 'Tools', parent: 'Dev' }] }),
+      folders,
+    );
+    expect(named.map((f) => [f.name, f.parentRef])).toEqual([
+      ['Dev', 'f2'],
+      ['Tools', named[0]!.ref],
+    ]);
+    // Cut off in the middle of the third folder: the two whole ones are kept.
+    const full = JSON.stringify({ folders: [{ id: 'n1', name: 'Dev', parent: 'f1' }, { id: 'n2', name: 'News', parent: 'f1' }, { id: 'n3', name: 'Travel', parent: 'f1' }] });
+    expect(parsePlanReply(full.slice(0, full.indexOf('Travel')), folders).map((f) => f.name)).toEqual(['Dev', 'News']);
+    expect(() => parsePlanReply('I cannot help with that.', folders)).toThrow();
+  });
+
+  it('falls back to the folders as they are', () => {
+    const tree: OrganizeSource[] = [
+      { ...source('f1', 'bar', 'Bookmarks bar', true) },
+      { ...source('f3', 'misc', 'Bookmarks bar / Misc'), parentLocalId: 'bar' },
+      { ...source('f5', 'inner', 'Bookmarks bar / Misc / Inner'), parentLocalId: 'misc' },
+      { ...source('f6', 'deep', 'Bookmarks bar / Misc / Inner / Deep'), parentLocalId: 'inner' },
+      { ...source('f7', 'deeper', 'Bookmarks bar / Misc / Inner / Deep / Deeper'), parentLocalId: 'deep' },
+    ];
+    expect(fallbackPlan(tree).map((f) => [f.ref, f.name, f.parentRef, f.reuse?.localId])).toEqual([
+      ['n1', 'Misc', 'f1', 'misc'],
+      ['n2', 'Inner', 'n1', 'inner'],
+      ['n3', 'Deep', 'n2', 'deep'],
+    ]);
   });
 
   it('never reuses a folder twice or moves one into its own subfolder, and limits the depth', () => {
@@ -180,6 +233,7 @@ describe('organize run', () => {
   beforeEach(async () => {
     fakeBrowser.i18n.getMessage = ((key: string) => key) as typeof fakeBrowser.i18n.getMessage;
     asked.length = 0;
+    limits.length = 0;
     await discardOrganize();
   });
 
@@ -258,6 +312,44 @@ describe('organize run', () => {
     await b.move((await b.getChildren(web.id))[0]!.id, { parentId: '2' });
     await undoTidy(b, createdWeb);
     expect((await b.getChildren(kodlama.id)).map((n) => n.title)).toEqual(['MDN']);
+  });
+
+  it('asks again in a smaller form when the plan cannot be read, with room for a long answer', async () => {
+    const box = await b.add('2', 'Retry box');
+    await b.add(box, 'Docs', 'https://docs.example/');
+    let plans = 0;
+    answer = (m) => {
+      if (!m[0]!.content.includes('Design the target folder tree')) return JSON.stringify({ items: [{ ref: 'b1', folder: 'n1', title: 'Docs' }] });
+      plans++;
+      // First a reply that is no JSON at all, then a usable one.
+      return plans === 1 ? 'Sure! Here is a plan: Work, Home.' : JSON.stringify({ folders: [{ id: 'n1', name: 'Work', parent: refOf(m, 'Retry box') }] });
+    };
+    await startOrganize({ scopeId: box, retitle: false });
+    await until(async () => (await aiOrganizeItem.getValue())?.state === 'ready');
+    const job = (await aiOrganizeItem.getValue())!;
+    expect(plans).toBe(2);
+    expect(asked[1]![0]!.content).toContain('An earlier answer could not be read');
+    expect(job.fallback).toBeUndefined();
+    expect(job.folders.map((f) => f.name)).toEqual(['Work']);
+    expect(job.current?.map((f) => f.title)).toContain('Retry box');
+    expect(limits[0]).toBeGreaterThanOrEqual(8000);
+  });
+
+  it('files into the folders as they are when the AI never gives a structure', async () => {
+    const box = await b.add('2', 'Fallback box');
+    const sub = await b.add(box, 'Reading');
+    await b.add(box, 'Long article', 'https://read.example/a');
+    answer = (m) =>
+      m[0]!.content.includes('Design the target folder tree')
+        ? 'I cannot do that.'
+        : JSON.stringify({ items: [{ ref: 'b1', folder: 'n1', title: 'Article' }] });
+    await startOrganize({ scopeId: box, retitle: true });
+    await until(async () => (await aiOrganizeItem.getValue())?.state === 'ready');
+    const job = (await aiOrganizeItem.getValue())!;
+    expect(job.fallback).toBe(true);
+    expect(job.stopped).toBeUndefined();
+    expect(job.folders.map((f) => [f.name, f.reuse?.localId])).toEqual([['Reading', sub]]);
+    expect(job.items.map((i) => [i.folderRef, i.newTitle])).toEqual([['n1', 'Article']]);
   });
 
   it('skips bookmarks bound for a new folder the user unticked', async () => {

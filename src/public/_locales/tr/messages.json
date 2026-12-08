@@ -384,7 +384,7 @@
     "message": "Eklentinin arka plan betiği yanıt vermedi."
   },
   "aiHeading": {
-    "message": "Yapay zekâ ile düzenleme (OpenRouter)"
+    "message": "Yapay zekâ ile düzenleme"
   },
   "aiOpenLog": {
     "message": "Düzenleme kaydını aç"
@@ -429,7 +429,10 @@
     "message": "Claude modeli"
   },
   "aiAnthropicModelHelp": {
-    "message": "Varsayılan: {1}, en titiz olanı. claude-sonnet-5-5 ve claude-haiku-5-5 daha hızlı ve ucuzdur. Yukarıdaki \"Dene\", anahtarınızın kullanabildiği modelleri listeler."
+    "message": "Varsayılan: {1}, en titiz olanı. Sonnet ve Haiku daha hızlı ve ucuzdur. Anahtarınız kayıtlıysa liste, anahtarınızın kullanabildiği modelleri gösterir."
+  },
+  "aiModelDefault": {
+    "message": "varsayılan"
   },
   "aiAnthropicModelInvalid": {
     "message": "Bu bir Claude model kimliği değil (örneğin claude-opus-5-5)."
@@ -1338,7 +1341,16 @@
     "message": "Sunucu adresi"
   },
   "aiEndpointHelp": {
-    "message": "OpenAI uyumlu API'nin temel adresi; ör. Ollama için http://localhost:11434/v1, LM Studio için http://localhost:1234/v1. Markunify yalnızca bu adrese bağlanmak için izin ister."
+    "message": "OpenAI uyumlu API'nin temel adresi; ör. 9router için http://localhost:20128/v1, Ollama için http://localhost:11434/v1, LM Studio için http://localhost:1234/v1. Markunify yalnızca bu adrese bağlanmak için izin ister."
+  },
+  "aiEndpointPresets": {
+    "message": "Hızlı kurulum:"
+  },
+  "aiEndpointPresetKey": {
+    "message": "{1} adresi kaydedildi. Aşağıya {1} panelinden aldığın API anahtarını yapıştır."
+  },
+  "aiEndpointKeyNeeded": {
+    "message": "{1} API anahtarı ister: {1} panelindeki API Keys bölümünden oluşturup buraya yapıştır."
   },
   "aiEndpointNone": {
     "message": "Kayıtlı adres yok."
@@ -1368,7 +1380,7 @@
     "message": "Model"
   },
   "aiEndpointModelHelp": {
-    "message": "Modelin sunucudaki adı; ör. llama3.2:3b ya da qwen3:8b. Yukarıdaki \"Test\" sunucudaki modelleri listeler."
+    "message": "Modelin sunucudaki adı; ör. llama3.2:3b ya da cc/claude-sonnet-4-5 gibi bir 9router modeli veya kombosu. Yukarıdaki \"Test\" sunucudaki modelleri listeler."
   },
   "aiEndpointModelInvalid": {
     "message": "Model adını sunucunun listelediği gibi girin (harf, rakam ve . : / @ + - _)."
@@ -1383,7 +1395,7 @@
     "message": "Kayıtlı anahtar yok. Yerel sunucular genellikle anahtar istemez."
   },
   "aiEndpointKeyHelp": {
-    "message": "Yalnızca yukarıdaki adrese Bearer belirteci olarak gönderilir. Yalnızca bu tarayıcıda saklanır, Google Drive'a hiç yüklenmez."
+    "message": "Yalnızca yukarıdaki adrese Bearer belirteci olarak gönderilir (9router: panelindeki API Keys bölümünden oluştur). Yalnızca bu tarayıcıda saklanır, Google Drive'a hiç yüklenmez."
   },
   "aiEndpointKeyRejected": {
     "message": "Sunucu anahtarı reddetti. Anahtarı kontrol edin ya da sunucu istemiyorsa kaldırın."
@@ -1783,6 +1795,9 @@
   },
   "digestHeading": {
     "message": "Yeniden keşfet"
+  },
+  "digestDesc": {
+    "message": "Kaydettiğiniz ama en az 60 gündür açmadığınız sayfalar burada yeniden karşınıza çıkar: iki tanesi son kaydettiklerinize benzer, kalanı rastgele seçilir. Başlığa tıklayınca sayfa açılır; Kalsın olduğu gibi bırakır, Arşivle onu Arşiv klasörüne taşır, Sil kaldırır. Böylece unuttuğunuz bulgular geri gelir, yer imleriniz de sade kalır."
   },
   "digestRelated": {
     "message": "Son kaydettiğiniz \"{1}\" gibi"
@@ -2512,5 +2527,38 @@
   },
   "tidyLogCreate": {
     "message": "“{1}” klasörü oluşturuldu"
+  },
+  "organizeNowHeading": {
+    "message": "Şu anki yapı"
+  },
+  "organizeNextHeading": {
+    "message": "Önerilen yapı"
+  },
+  "organizeNowRenamed": {
+    "message": "→ {1}"
+  },
+  "organizeNowMoved": {
+    "message": "taşınıyor"
+  },
+  "organizeNowEmptied": {
+    "message": "boşalıyor"
+  },
+  "organizeNowOut_one": {
+    "message": "1 yer imi başka klasöre gidiyor"
+  },
+  "organizeNowOut_other": {
+    "message": "{1} yer imi başka klasöre gidiyor"
+  },
+  "organizeNowIn_one": {
+    "message": "1 yer imi bu klasöre geliyor"
+  },
+  "organizeNowIn_other": {
+    "message": "{1} yer imi bu klasöre geliyor"
+  },
+  "organizeNextEmpty": {
+    "message": "Henüz bir öneri yok."
+  },
+  "organizeFallbackNote": {
+    "message": "Yapay zekâ yeni bir klasör ağacı oluşturamadı; bu yüzden mevcut klasörlerin kullanıldı: yer imleri bu klasörlere yerleştirildi ve başlıkları düzeltildi. Yeni bir yapı için yeniden dene ya da başka bir model seç."
   }
 }

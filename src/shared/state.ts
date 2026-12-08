@@ -373,6 +373,18 @@ export interface OrganizeItem {
 }
 
 /** An "Organize bookmarks" run (services/organize-service.ts). */
+/** A folder as it was when the run started, for the "now" side of the review. */
+export interface OrganizeCurrentFolder {
+  ref: string;
+  localId: string;
+  title: string;
+  path: string;
+  parentLocalId?: string;
+  /** Bookmarks directly in it. */
+  bookmarks: number;
+  fixed: boolean;
+}
+
 export interface OrganizeJob {
   id: string;
   /** Folder organised; '' = every top-level folder. */
@@ -388,6 +400,10 @@ export interface OrganizeJob {
   steps: number;
   /** The fixed folders the structure hangs from, by ref. */
   roots: { ref: string; localId: string; path: string }[];
+  /** The folder structure when the run started. */
+  current?: OrganizeCurrentFolder[];
+  /** The AI gave no usable structure: the current folders stand in for it. */
+  fallback?: boolean;
   folders: OrganizeFolder[];
   items: OrganizeItem[];
   /** Bookmarks looked at. */

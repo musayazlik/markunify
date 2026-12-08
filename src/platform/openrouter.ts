@@ -232,13 +232,15 @@ export async function chatCompletion(opts: {
   /** JSON schema of the reply, for endpoints other than OpenRouter. */
   schema?: Record<string, unknown>;
   endpoint?: Endpoint;
+  /** Answer length allowed; a short JSON answer by default. */
+  maxTokens?: number;
 }): Promise<Completion> {
   const endpoint = opts.endpoint ?? OPENROUTER_ENDPOINT;
   const body: Record<string, unknown> = {
     model: opts.model,
     messages: opts.messages,
     temperature: 0,
-    max_tokens: 2000,
+    max_tokens: opts.maxTokens ?? 2000,
     stream: true,
   };
   if (endpoint.openRouter && opts.research) {
