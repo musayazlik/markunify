@@ -113,4 +113,4 @@ jobs:
           name: mcp-package
           path: package
       - name: Publish markunify-mcp ${{ needs.build.outputs.version }}
-        run: npm publish package/*.tgz --access public --ignore-scripts
+        run: npm publish ./package/*.tgz --access public --ignore-scripts
